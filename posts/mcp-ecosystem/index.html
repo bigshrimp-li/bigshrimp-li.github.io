@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP的新生态 · bigshrimp-li</title>
+  <meta name="description" content="从 Skill + CLI 和无状态重构出发，梳理 MCP Skills、Tasks、Events、Apps 的交互机制与生态进展。">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <header><a href="../../">bigshrimp-li 的个人博客</a><span>技术笔记</span></header>
+  <main class="reading">
+    <aside class="contents">
+      <details>
+        <summary>文章目录</summary>
+        <nav aria-label="文章目录">
+          <a class="level-2" href="#mcp-and-skill">MCP 与 Skill</a>
+          <a class="level-2" href="#architecture">架构升级</a>
+          <a class="level-2" href="#extensions">核心扩展机制</a>
+          <a class="level-3" href="#mcp-skills">MCP Skills</a>
+          <a class="level-3" href="#mcp-tasks">MCP Tasks</a>
+          <a class="level-3" href="#mcp-events">MCP Events</a>
+          <a class="level-3" href="#mcp-apps">MCP Apps</a>
+          <a class="level-2" href="#ecosystem">重视 MCP 生态</a>
+          <a class="level-3" href="#references">参考链接</a>
+        </nav>
+      </details>
+    </aside>
+    <article aria-labelledby="article-title">
+<h1 id="article-title">MCP的新生态</h1>
+<blockquote>
+<p>日期：2026-11-28</p>
+</blockquote>
+<h2 id="mcp-and-skill">MCP 与 Skill</h2>
+<p>2025年底，skill 爆发，其凭借渐进式加载，使用bash工具动态执行等机制快速吸引大量用户，配合cli，skill将大部分mcp工具替代。</p>
+<figure><a class="diagram" href="assets/01_mcp_vs_skill_cli.jpg"><img src="assets/01_mcp_vs_skill_cli.jpg" alt="早期 MCP 全量注入 vs. Skill + CLI 渐进式披露" width="1376" height="768" loading="lazy" decoding="async" /></a></figure>
+<ul>
+<li><strong>早期 MCP 的问题</strong>
+<ul>
+<li>所有tool全量塞进 System Prompt。任务还没开始，上下文已经耗掉数万 Token。</li>
+<li>工具数量巨大，模型在相似接口之间频发误选。</li>
+<li>协议强依赖握手建会话与粘性连接，服务端难做水平扩展。</li>
+<li>Schema 只能描述单次调用的入参，缺少业务流程指引。</li>
+</ul>
+</li>
+<li><strong>Skill + CLI 的替代方案</strong>
+<ul>
+<li>启动时只加载元数据，几十项技能也只占极少上下文。</li>
+<li>命中任务意图后，Agent 按需读取 <code>SKILL.md</code>，并通过文件系统渐进式加载 <code>scripts/</code> 或 <code>references/</code>。</li>
+<li>通过 bash 工具调用 CLI，Agent 不需要频繁更新工具定义即可保持上下文命中率。</li>
+</ul>
+</li>
+</ul>
+<p>尽管声势很大，Skill + CLI 在过去一年并没有完全吞噬 MCP 的市场，核心原因有三点：</p>
+<ul>
+<li><strong>运行环境依赖重，接入边界受限</strong>：Skill 强依赖文件系统完成渐进加载，CLI 强依赖本机 Bash、命令行安装与本地密钥配置；一旦离开开发者终端，进入网页客户端、移动端、无 Shell 沙箱或非技术团队的办公场景，这套组合接入的便利性不如mcp。</li>
+<li><strong>未覆盖模型与外部交互的全场景</strong>：Skill + CLI 适合本地同步执行并返回文本的任务，面对企业多租户权限管控、跨小时异步审批、外部事件主动唤醒以及嵌入式交互界面等需求，缺少标准化协议抽象。</li>
+<li><strong>MCP 自身的底层重写与能力补齐</strong>：面对 Skill + CLI 的冲击，MCP 工作组吸收了渐进式加载思路，在过去一年先通过 7 月无状态重构清掉云端部署瓶颈，再补齐连接外部环境的四项核心扩展机制，让它在 Bot 与企业级 Agent 场景下重新拿回增长势头。</li>
+</ul>
+<figure><a class="diagram" href="assets/02_mcp_evolution_roadmap.jpg"><img src="assets/02_mcp_evolution_roadmap.jpg" alt="MCP 协议演进全景路线图 (2024.11 – 2027)" width="1376" height="768" loading="lazy" decoding="async" /></a></figure>
+<hr />
+<h2 id="architecture">架构升级</h2>
+<p>MCP 最初按桌面客户端连本地子进程（stdio）的模式设计，搬上云端后带着沉重的有状态包袱。2026 年 7 月发布的无状态规范（<code>2026-07-28</code>）重写了底层通信层，让 MCP 能直接跑在普通负载均衡器与多租户云端集群后面。</p>
+<figure><a class="diagram" href="assets/03_mcp_july_2026_stateless_mrtr.jpg"><img src="assets/03_mcp_july_2026_stateless_mrtr.jpg" alt="MCP 无状态架构重构：两大核心设计" width="1376" height="768" loading="lazy" decoding="async" /></a></figure>
+<p>抛开零散的工程细节，这次重构归根到底围绕两项核心设计展开：</p>
+<ul>
+<li><strong>去掉握手，每次请求自带 <code>_meta</code></strong>：旧版必须先走 <code>initialize</code> 握手并绑定 <code>Mcp-Session-Id</code>，把同一用户的连续请求锁死在单台实例上。新版取消会话绑定，客户端在每次请求的 <code>_meta</code> 里直接声明协议版本与扩展能力。这样既让负载均衡器可以把请求分发到任意实例，也为后续按需挂载 Skills、Tasks、Events、Apps 等扩展机制留出了统一入口。</li>
+<li><strong>用 <code>input_required</code> 把多轮状态转移给客户端</strong>：旧版服务端想中途追问用户，必须挂死一条 SSE 长连接在内存里等待，高并发下很快耗尽实例。新版改为多轮请求（MRTR），服务端返回 <code>input_required</code> 和状态句柄后立刻释放实例；客户端保管状态并问完用户后，把输入结果连同句柄一起重发，落到集群里任意健康实例都能接续完成。</li>
+</ul>
+<p>除了这两项核心变化，此次更新还顺带补齐了 HTTP 网关路由头（<code>Mcp-Method</code> / <code>Mcp-Name</code>）、目录缓存（<code>ttlMs</code> / <code>cacheScope</code>）、进度与订阅分离以及 OAuth CIMD 校验等云端配套。卸下有状态束缚并打通 <code>_meta</code> 扩展通道之后，MCP 具备了在云端大规模落地的底座，社区也随之在此之上推出四项连接外部环境的核心扩展机制。</p>
+<hr />
+<h2 id="extensions">核心扩展机制</h2>
+<p>MCP（model context protocol）：本质是一种链接模型与外部的通用协议。随着agent发展到今天，外部工具不在只是抽象成tool接入到模型，长程任务，异步的event，甚至是UI交互等都需要与模型产生交互。无状态核心解决了部署与扩展问题，社区也有更多对于MCP协议的扩展，他们还都在beta版本，没有正式合并但是已经显示出不少优越性。</p>
+<h3 id="mcp-skills">MCP Skills</h3>
+<p>起初，MCP最大的诟病就是全量将工具schema塞入到提示词导致上下文臃肿，成本偏高。后面采用tool search，code mode等机制，优化提示词注入，同时吸收skill的经验，通过本地skill描述实现流程。但是本地skill，tool search与mcp远端版本可能有不匹配的问题，因此，mcp将skill机制融入，通过通过远端提供skill能力，解决mcp tool的渐进式加载和问题处理流程加载的优化。具体流程如下：</p>
+<figure><a class="diagram" href="assets/04_mcp_skills_flow.jpg"><img src="assets/04_mcp_skills_flow.jpg" alt="MCP Skills (SEP-2640) 渐进式披露与执行交互流程" width="1376" height="768" loading="lazy" decoding="async" /></a></figure>
+<p>以企业<strong>线上故障排障</strong>场景为例，当用户要求“排查支付服务超时”时，交互分四步推进：</p>
+<ol>
+<li><strong>发现目录</strong>：连接启动时，MCP Client 拉取技能列表，服务端只返回技能名称、一句话简介和文件校验清单，上下文维持在几十个 Token 量级。</li>
+<li><strong>按需激活</strong>：LLM Agent 判定任务命中排障技能后，Client 才按需读取对应的 <code>SKILL.md</code>，加载核心排查步骤。</li>
+<li><strong>分支取料</strong>：排查走到具体分支（如数据库慢查询）时，再按指南按需拉取细分参考文档或辅助脚本，不把无关规则塞进窗口。</li>
+<li><strong>协同执行</strong>：Agent 依指南调用同一 MCP Server 暴露的诊断工具完成操作。技能与工具共享服务端鉴权，接口升级时配套 SOP 同步生效。</li>
+</ol>
+<p>MCP Skills 补齐了“工具该按什么顺序配合使用”的知识分发通道，让原本散落在本地的经验随服务端统一演进。</p>
+<hr />
+<h3 id="mcp-tasks">MCP Tasks</h3>
+<p>越来越多实践把外部 Agent 直接封装成 MCP Tool 供主 Agent 调度，例如 T3 Code 将多个 Coding Agent 暴露为远程 MCP 服务； CI 流水线往往持续数分钟到数小时，同时要求持续回传流式进度和中途交互，普通同步 <code>tools/call</code> 会超时并卡死主 LLM Agent。MCP Tasks（SEP-2663，<code>io.modelcontextprotocol/tasks</code>）为此提供标准的异步任务句柄与状态机。</p>
+<figure><a class="diagram" href="assets/05_mcp_tasks_flow.jpg"><img src="assets/05_mcp_tasks_flow.jpg" alt="MCP Tasks (SEP-2663) 异步长任务交互流程" width="1376" height="768" loading="lazy" decoding="async" /></a></figure>
+<p><strong>核心交互步骤</strong>：</p>
+<ol>
+<li><strong>发起任务</strong>：主 LLM Agent 决定调用长耗时工具或委托子 Agent，MCP Client 在 <code>_meta</code> 声明支持 <code>tasks</code> 并发起 <code>tools/call</code>。Server 派发后台执行后立刻返回 <code>taskId</code>（<code>working</code>），主 Agent 解除阻塞，可并行推理或继续调度。</li>
+<li><strong>进度追踪（轮询 / 流式）</strong>：Client 支持两种方式获取进度，可周期调用 <code>tasks/get</code> 轮询状态，也可通过 SSE 响应流或 <code>subscriptions/listen</code> 接收实时推送；中途断线重连后凭 <code>taskId</code> 即可恢复。</li>
+<li><strong>中途追问</strong>：后台遇到审批或参数缺失时，状态切至 <code>input_required</code>。Client 将追问交给主 LLM Agent 自主决策或向用户确认，再调 <code>tasks/update</code> 送回结果，任务恢复 <code>working</code>。</li>
+<li><strong>终态汇总</strong>：任务完成后，Client 获取 <code>completed</code> 结果并写回上下文，由主 Agent 汇总回复用户；异常返回 <code>failed</code>，需要中止时调用 <code>tasks/cancel</code>。</li>
+</ol>
+<p>借助统一的 <code>taskId</code> 句柄、五态状态机以及轮询与流式并存的追踪方式，MCP Tasks 把长耗时工具与外部子 Agent 调用收拢进同一套协议抽象，保证断线可恢复与主 Agent 的非阻塞协同。</p>
+<hr />
+<h3 id="mcp-events">MCP Events</h3>
+<p>要让 Agent 在无人值守时主动响应外部变化，常见做法是逐个平台对接事件接口，例如配置 GitHub Webhook 监听 PR 变更、接入飞书消息订阅响应群聊指令，或挂接监控告警回调。各平台的鉴权、回调格式与重试逻辑互不兼容，开发者需要维护大量胶水代码。MCP Events（SEP-3415，<code>io.modelcontextprotocol/events</code>）把事件发现、订阅与触发统一到协议层，让外部系统能以标准方式唤醒 Agent。</p>
+<figure><a class="diagram" href="assets/06_mcp_events_flow.jpg"><img src="assets/06_mcp_events_flow.jpg" alt="MCP Events (SEP-3415) 事件订阅与外部主动触发交互流程" width="1376" height="768" loading="lazy" decoding="async" /></a></figure>
+<p><strong>核心交互步骤</strong>：</p>
+<ol>
+<li><strong>发现事件</strong>：MCP Client 调用 <code>events/list</code>，获取服务端支持的事件名称、订阅过滤参数（<code>inputSchema</code>）、消息结构（<code>payloadSchema</code>）与投递模式。</li>
+<li><strong>注册订阅</strong>：按部署环境选择投递模式，支持 Webhook（<code>events/subscribe</code>，带回调 URL 与 TTL 续期）、Push（<code>events/stream</code> 长连接实时推送）以及 Poll（<code>events/poll</code> 按 <code>cursor</code> 增量拉取）。</li>
+<li><strong>触发与校验</strong>：上游系统发生变更后，MCP Server 发送带签名的 HTTP <code>POST</code>（携带 <code>eventId</code>、<code>cursor</code> 与 <code>data</code>）；Client 完成验签、按 <code>eventId</code> 幂等去重，并用 <code>cursor</code> 续接断线期间的事件。</li>
+<li><strong>隔离唤醒</strong>：协议将外部事件视为不可信数据，Client 先做内容隔离与防 Prompt Injection 处理，再唤醒 AI Agent 执行后续工具调用。</li>
+</ol>
+<p>MCP Events 把被动问答式的 MCP 扩展为事件驱动架构，让后台 Agent 能用同一套接口接入多类上游消息源。但是当前依然处于beta阶段，不同消息源的消息处理很复杂，想要完全抽象成统一流程还存在诸多问题</p>
+<h3 id="mcp-apps">MCP Apps</h3>
+<p>在对话里处理图表筛选、复杂表单或审批确认时，常见做法要么让模型生成临时前端页面做静态预览（如 Artifacts），要么给用户一个链接跳回 Web 后台。前者接不上真实业务鉴权与读写，后者打断对话流，LLM Agent 也拿不到用户在外部页面的操作状态。MCP Apps（SEP-1865）把受沙箱隔离的交互界面直接纳入协议。</p>
+<figure><a class="diagram" href="assets/07_mcp_apps_flow.jpg"><img src="assets/07_mcp_apps_flow.jpg" alt="MCP Apps 通用交互流程：双路分发与双向联动" width="1376" height="768" loading="lazy" decoding="async" /></a></figure>
+<p>以官方仓库 <code>modelcontextprotocol/ext-apps</code> 中的 <strong>预算分配器（Budget Allocator）</strong> 为例。用户在聊天框要求“规划一笔 A 轮创业公司预算”时，整个交互走完四步：</p>
+<ol>
+<li><strong>并行初始化</strong>：LLM Agent 触发工具调用后，MCP Host 一边请求后端数据，一边按工具绑定的 <code>ui://</code> 资源在 CSP 沙箱 <code>iframe</code> 中挂载前端界面，并通过 <code>postMessage</code> 完成初始化握手。</li>
+<li><strong>双路分发结果</strong>：后端返回结果包含精简文本与完整结构化数据。Host 把精简文本回传给 LLM Agent，让模型向前台输出文字分析；同时把历史明细与行业基准等完整数据直推沙箱 <code>iframe</code>，在对话流内渲染环形图与各部门预算滑块，不让庞大明细占满模型上下文。</li>
+<li><strong>界面内直接操作</strong>：用户拖动滑块调整研发、市场等预算占比，或切换融资阶段基准，界面实时重绘；需要拉取新数据或保存时，由 Host 通过 <code>postMessage</code> 代理调用后端工具局部刷新，不反复消耗 LLM 推理。</li>
+<li><strong>状态回传给模型</strong>：用户调完方案后，界面可静默更新模型上下文快照（供下轮提问感知最新比例），也可主动向对话流发消息，立刻唤醒 LLM Agent 点评当前分配风险。</li>
+</ol>
+<p>MCP Apps 用“文字摘要回模型、结构化数据进画布”的双路机制，让对话流与交互界面并行协同。当前仍有两点局限：</p>
+<ul>
+<li><strong>宿主适配碎片化</strong>：各客户端和 IDE 对视口尺寸、主题变量及 CSP 白名单的支持尺度不一，跨宿主兼容成本较高。</li>
+<li><strong>沙箱能力边界</strong>：严格 CSP 限制了外部脚本、跨域请求和本地文件读写，重型表格或复杂图形工具仍难迁入对话内。</li>
+</ul>
+<hr />
+<h2 id="ecosystem">重视 MCP 生态</h2>
+<p>2026 年 11 月，Google DeepMind 工程师 Philipp Schmid（<code>@_philschmid</code>）在 <a href="https://x.com/_philschmid/status/2125945282072297794">X 帖子</a> 与博文《Why I'm Bullish on MCP for 2027》里披露了一组生产环境数据：</p>
+<ul>
+<li><strong>Notion 与 Linear</strong>：两个平台上约一半的新增页面和 Issue 已由 Agent 生成（每周约 240 万条），Notion 的 MCP 流量增长了 60 倍。</li>
+<li><strong>Atlassian</strong>：每个工作日通过 MCP 处理超过 500 万次工具调用，其中 <strong>44% 的使用者来自软件工程团队之外</strong>，涵盖高管、产品经理和运营人员。这批用户不接触终端和命令行，标准化 OAuth 授权与嵌入式 MCP Apps 是他们接入 Agent 的现实入口。</li>
+<li><strong>Neon 与 Apple</strong>：数据库平台 Neon 的 Agent MCP 调用保持约 14% 的周环比增长；Apple 已开始为 Pages、Numbers、Keynote 等原生桌面应用内置本地 MCP Server。</li>
+</ul>
+<p>客户端侧也在配合协议同步演进。Claude Code、Codex、OpenCode 2.0 等工具已默认引入 <strong>Code Mode（编程式工具调用）</strong>。结合 MCP 的 <code>inputSchema</code> 与 <code>outputSchema</code>，客户端为工具生成强类型函数存根放入沙箱。模型在一轮思考里直接写一段 TypeScript 或 Python 脚本，在内存中完成多步调用、过滤与联表，只把最终结果送回上下文，解决了早期“一轮调一次工具、中间结果撑爆窗口”的瓶颈。</p>
+<p>MCP 已成为覆盖跨组织软件与非技术用户的标准 Agent 运行时协议。无论是搭建企业内部 Agent 基础设施，还是让自家 SaaS 产品接入外部 Agent 生态，现在都应将新版 MCP 纳入核心技术路线。</p>
+<hr />
+<h3 id="references">参考链接</h3>
+<ol>
+<li>Model Context Protocol Specification <code>2026-07-28</code>（Stateless Core、<code>server/discover</code>、SEP-2322 MRTR、SEP-2243 <code>Mcp-Method</code>、SEP-2549 Caching、<code>subscriptions/listen</code>、SEP-2577 Deprecations）</li>
+<li>MCP Extensions Track：SEP-2640（Skills）、SEP-2663（Tasks）、SEP-3415（Events）、<a href="https://github.com/modelcontextprotocol/ext-apps">MCP Apps（SEP-1865 / <code>modelcontextprotocol/ext-apps</code>）</a></li>
+<li>Philipp Schmid (<code>@_philschmid</code>)，<a href="https://x.com/_philschmid/status/2125945282072297794">X 推文</a> 与《Why I'm Bullish on MCP for 2027》（<code>philschmid.de</code>）</li>
+<li>MCP servers can now ship skills, run tasks, and more with Claude ：<a href="https://claude.com/resources/articles/skills-over-mcp-tasks-and-more">https://claude.com/resources/articles/skills-over-mcp-tasks-and-more</a></li>
+</ol>
+      <footer><a href="../../">返回博客首页</a></footer>
+    </article>
+  </main>
+  <script>
+    const contents = document.querySelector(".contents details");
+    const wide = matchMedia("(min-width: 1120px)");
+    function syncContents() {
+      contents.open = wide.matches;
+    }
+    syncContents();
+    wide.addEventListener("change", syncContents);
+    contents.addEventListener("click", event => {
+      if (!wide.matches && event.target.closest("a")) contents.open = false;
+    });
+  </script>
+</body>
+</html>
