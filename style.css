@@ -6,3 +6,44 @@
 .reading article>p{text-indent:2em}.code-mode .reading article>p{text-indent:2em;margin:.7em 0}.code-mode .reading article>p.lead{margin-top:1.3rem;margin-bottom:1.2rem}
 .reading blockquote footer{margin:.35em 0 0;padding:0;border:0;font-size:.88em}
 .reading h6{font-size:1.1rem;line-height:1.5;margin:1.6em 0 .6em}
+
+.site-title {
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
+}
+.home > section:first-child { margin-top: 0; }
+.home > section > h2 {
+  margin: 0 0 .55em;
+  font-size: clamp(2rem, 5vw, 3.35rem);
+  letter-spacing: -.04em;
+}
+.home article + article { margin-top: 3rem; }
+.home article h3 { margin: .4em 0; font-size: 1.8rem; }
+
+.puzzle-entry {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .25rem 1rem;
+  align-items: center;
+  padding: 1rem clamp(1rem, 3vw, 1.7rem);
+  background: #edf4f0;
+  border-inline-start: 3px solid var(--link);
+  text-decoration: none;
+}
+.puzzle-entry h3 { margin: 0; }
+.puzzle-entry p {
+  grid-column: 1;
+  margin: 0;
+  color: var(--muted);
+}
+.puzzle-byline { font-size: .875rem; }
+.puzzle-byline span { white-space: nowrap; }
+.puzzle-arrow {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  font-size: 1.35rem;
+}
+.puzzle-entry:hover { text-decoration: none; }
+.puzzle-entry:hover h3, .puzzle-entry:focus-visible h3 { text-decoration: underline; }
+.puzzle-entry:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
