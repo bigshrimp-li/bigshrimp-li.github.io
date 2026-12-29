@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验 5：驾！跑起来 | 6.S950 与 AI 协作时的自主判断</title>
+<meta name="description" content="在机器学习应用项目中有效使用 AI · MIT 6.S950 中文课程">
+<meta name="author" content="Shen Shen, MIT EECS">
+<meta property="og:title" content="实验 5：驾！跑起来 | 6.S950 与 AI 协作时的自主判断"><meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://bigshrimp-li.github.io/mit-6-s950/lab5/">
+<link rel="canonical" href="https://bigshrimp-li.github.io/mit-6-s950/lab5/">
+<link rel="alternate" hreflang="en" href="https://agencyai.mit.edu/lab5/">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!-- Shen Shen, MIT EECS (2026). Agency with AI: Effective AI Use in Applied Machine-Learning Projects.
+https://agencyai.mit.edu/lab5/ · 2026-12-29 查阅。简体中文译本，课件改编自 https://github.com/agency-with-ai/materials 公开版。
+原作与翻译采用 CC BY-SA 4.0，第三方资料沿用原许可。Just the Docs：
+The MIT License (MIT)
+
+Copyright (c) 2016 Patrick Marsceill
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<style id="jtd-head-nav-stylesheet">.site-nav ul li a {
+  background-image: linear-gradient(-90deg, rgb(96.0392156863%, 93.662745098%, 92.0784313725%) 0%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0.8) 80%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0) 100%);
+}</style>
+<style id="jtd-nav-activation">
+  
+
+    .site-nav > ul.nav-list:first-child > li > a,
+    
+    .site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(6)) > a,
+    .site-nav > ul.nav-list:first-child > li > ul > li > ul > li a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:not(:first-child) a,
+    .site-nav li.external a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:first-child > li:nth-child(4) > ul > li:nth-child(6) > a {
+      font-weight: 600;
+      text-decoration: none;
+    }.site-nav > ul.nav-list:first-child > li:nth-child(4) > button svg,
+    .site-nav > ul.nav-list:first-child > li:nth-child(4) > ul > li:nth-child(6) > button svg {
+      transform: rotate(-90deg);
+    }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(4) > ul.nav-list,
+    .site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(4) > ul.nav-list > li.nav-list-item:nth-child(6) > ul.nav-list {
+      display: block;
+    }
+  </style>
+<script src="../assets/lunr.min.js"></script>
+<script src="../assets/course-data.js"></script>
+<script src="../assets/theme.js"></script>
+</head>
+<body data-page="/lab5/" data-root="../">
+  <a class="skip-to-main" href="#main-content">跳至正文</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>链接</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>菜单</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>展开</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">（外部链接）</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>文档</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>搜索</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>已复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <header class="side-bar">
+  <div class="site-header">
+    <a href="../" data-path="/" class="site-title lh-tight"><img class="wordmark" src="../assets/title.webp" width="608" height="96" alt="6.S950 与 AI 协作时的自主判断">
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="菜单" aria-expanded="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="主导航" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="../" data-path="/" class="nav-list-link">首页</a></li><li class="nav-list-item"><a href="../syllabus/" data-path="/syllabus/" class="nav-list-link">课程大纲</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 1：界定问题与阅读文献子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-1/" data-path="/module-1/" class="nav-list-link">模块 1：界定问题与阅读文献</a><ul class="nav-list"><li class="nav-list-item"><a href="../w1/" data-path="/w1/" class="nav-list-link">第 1 讲：这门课讲什么</a></li><li class="nav-list-item"><a href="../lab1/" data-path="/lab1/" class="nav-list-link">实验 1：足够接近了吗？</a></li><li class="nav-list-item"><a href="../w2/" data-path="/w2/" class="nav-list-link">第 2 讲：阅读为什么重要</a></li><li class="nav-list-item"><a href="../lab2/" data-path="/lab2/" class="nav-list-link">实验 2：用四个问题串起论文</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 2：开发与智能体运行框架子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-2/" data-path="/module-2/" class="nav-list-link">模块 2：开发与智能体运行框架</a><ul class="nav-list"><li class="nav-list-item"><a href="../w3/" data-path="/w3/" class="nav-list-link">第 3 讲：凭感觉编程，还是按规格开发？</a></li><li class="nav-list-item"><a href="../lab3/" data-path="/lab3/" class="nav-list-link">实验 3：项目规格说明与文献地图</a></li><li class="nav-list-item"><a href="../w4/" data-path="/w4/" class="nav-list-link">第 4 讲：编程的抽象阶梯</a></li><li class="nav-list-item"><a href="../lab4/" data-path="/lab4/" class="nav-list-link">实验 4：站在岔路口</a></li><li class="nav-list-item"><a href="../w5/" data-path="/w5/" class="nav-list-link">第 5 讲：智能体运行框架</a></li><li class="nav-list-item"><a href="../lab5/" data-path="/lab5/" data-current="true" class="nav-list-link">实验 5：驾！跑起来</a></li><li class="nav-list-item"><a href="../w6/" data-path="/w6/" class="nav-list-link">第 6 讲：多智能体协作，越多越好吗？</a></li><li class="nav-list-item"><a href="../lab6/" data-path="/lab6/" class="nav-list-link">实验 6：期中检查</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 3：数据与评估子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-3/" data-path="/module-3/" class="nav-list-link">模块 3：数据与评估</a><ul class="nav-list"><li class="nav-list-item"><a href="../w7/" data-path="/w7/" class="nav-list-link">第 7 讲：外包数据</a></li><li class="nav-list-item"><a href="../lab7/" data-path="/lab7/" class="nav-list-link">实验 7：巧抓网页数据</a></li><li class="nav-list-item"><a href="../w8/" data-path="/w8/" class="nav-list-link">第 8 讲：AI 身兼两职，既生成又评判</a></li><li class="nav-list-item"><a href="../lab8/" data-path="/lab8/" class="nav-list-link">实验 8：最高法官</a></li><li class="nav-list-item"><a href="../w9/" data-path="/w9/" class="nav-list-link">第 9 讲：像设计实验一样设计评估</a></li><li class="nav-list-item"><a href="../lab9/" data-path="/lab9/" class="nav-list-link">实验 9：在 Vidia 教授的课堂上</a></li><li class="nav-list-item"><a href="../w10/" data-path="/w10/" class="nav-list-link">第 10 讲：基础版 Transformer 之外的机制</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 4：反思与写作子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-4/" data-path="/module-4/" class="nav-list-link">模块 4：反思与写作</a><ul class="nav-list"><li class="nav-list-item"><a href="../w11/" data-path="/w11/" class="nav-list-link">第 11 讲：人的理解力</a></li><li class="nav-list-item"><a href="../w12/" data-path="/w12/" class="nav-list-link">第 12 讲：总结陈词</a></li></ul></li><li class="nav-list-item"><a href="../support/" data-path="/support/" class="nav-list-link">课程支持</a></li></ul>
+  
+</nav>
+
+
+<div class="d-md-block d-none site-footer">
+  
+  
+    <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="../credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+  
+  </div>
+</header>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="搜索 6.S950 与 AI 协作时的自主判断" autocomplete="off">
+    <label for="search-input" class="search-label">
+      <span class="sr-only">搜索 6.S950 与 AI 协作时的自主判断</span>
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><use xlink:href="#svg-search"></use></svg>
+    </label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+</div>
+
+    <div class="main-content-wrap">
+      
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <div class="lab-preview">
+<h1 id="lab">
+  
+  
+    <a href="#lab" class="anchor-heading" aria-labelledby="lab"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 实验 5：驾！跑起来
+  
+  
+</h1>
+    
+<p class="fs-3 text-grey-dk-000">2026 年 10 月 22 日，星期四</p>
+
+
+<p>第 5 讲中，我们认识了 <a href="https://github.com/agency-with-ai/baby-anigans">Baby Anigans</a>。她很想帮上忙，但有时也会出错。比如，她能阅读评分规则页面，找到有关截止时间自动顺延的文字，回答时却仍然漏掉这一点。</p>
+<p>在本次实验中，你将先阅读她的智能体运行框架，看看哪些原因可能导致这类失误。接着，你和你的 Claude 会帮助 Baby Anigans 发现或预防这类失误。最后，你将替换大语言模型（LLM）和运行框架，探索两者在你的智能体任务中如何协同工作。</p>
+<p>与搭档在克隆到本地的 Baby Anigans 仓库里合作，但各自做笔记。请从你克隆的 Baby Anigans 仓库根目录运行命令。下文的文件路径都以该目录为起点。保存代码差异、模型实验、运行框架对比结果和新功能设想。</p>
+<h2 id="lab-step-1-reading-baby-anigans">
+  
+  
+    <a href="#lab-step-1-reading-baby-anigans" class="anchor-heading" aria-labelledby="lab-step-1-reading-baby-anigans"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 1 步：阅读 Baby Anigans 的代码
+  
+  
+</h2>
+    
+<p>按照<a href="https://github.com/agency-with-ai/baby-anigans/blob/main/AGENTS.md#setup">指南</a>，使用 Ollama 运行 <code>qwen3:1.7b</code>。</p>
+<ol type="1">
+<li><strong>阅读 <code>agent.py</code>，画出系统示意图。</strong>展示你的问题怎样传给大语言模型，工具调用怎样传到 Python，工具结果又怎样返回模型。还要画出决定是否接受答案的各项检查。</li>
+<li><strong>自己编写参考资料和问题。</strong>创建一个短文件，写入一些虚构的信息，再写一个能用这份参考文件回答的问题。</li>
+<li><strong>组合命令。</strong>在仓库的<a href="https://github.com/agency-with-ai/baby-anigans/blob/main/AGENTS.md">运行指南</a>里，找到适合你当前环境的示例命令。重点看如何设置参数来选择输入文件和保存运行轨迹。修改这条命令，让它使用你编写的文件和问题，并把运行轨迹保存到 <code>baseline.jsonl</code>。</li>
+<li><strong>运行命令，对照示意图阅读运行轨迹。</strong>执行命令，然后对照示意图阅读 <code>baseline.jsonl</code>。追踪请求、工具调用和结果怎样在系统中传递。对照你在文件里写的内容检查回答。</li>
+<li><strong>谁做了什么？</strong>在图上标明哪些步骤由人操作，哪些由模型做决定，哪些由 Python 执行。用代码和运行轨迹说明你的标注依据。</li>
+</ol>
+<p>保留示意图、命令和运行轨迹，供修改前后对比使用。</p>
+<h2 id="lab-step-2-diagnose-the-failure-and-suggest-a-change">
+  
+  
+    <a href="#lab-step-2-diagnose-the-failure-and-suggest-a-change" class="anchor-heading" aria-labelledby="lab-step-2-diagnose-the-failure-and-suggest-a-change"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 2 步：诊断失败原因，提出修改建议
+  
+  
+</h2>
+    
+<p>在<a href="../w5/#slide-13">第 5 讲</a>中，我们对比了 Baby Anigans 回答“Are labs due in session?”（实验要当堂交吗？）的两次运行。一次用 <code>qwen3:1.7b</code>，一次用 Claude Opus 5.5。两次运行的轨迹都在仓库里，分别是 <code>example/lab-deadline.jsonl</code> 和 <code>example/lab-deadline-claude-opus-5-5.jsonl</code>。它们读取的参考文件是 <code>example/input.md</code>，答案就在其中的 <strong>Labs（实验）</strong> 一节。</p>
+<ol type="1">
+<li><strong>对照原文比较运行轨迹。</strong>在第 1 步画的图上，标明截止时间自动顺延这条信息分别在哪一步传给了两个模型，以及最终的回答是否保留了这条信息。指出相关的工具结果和请求。</li>
+<li><strong>解释失误的原因。</strong>两位搭档各解释一份运行轨迹。Python 检查了什么，又把什么留给模型判断？用 <code>run_agent</code>、<code>FileTools</code> 或 <code>Evidence</code> 中的代码支持你的解释。</li>
+<li><strong>提出一项对运行框架的改动。</strong>指出相关代码，说明在继续使用 <code>qwen3:1.7b</code> 的情况下，你的想法能怎样改善结果。第 3 步将实现并测试这一改动。</li>
+</ol>
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span> <em>验收问题</em></p>
+<ul>
+<li>准备好示意图、诊断结果和初步修改方案。</li>
+<li><strong>为什么回答会漏掉截止时间自动顺延这条规定？</strong>用原文和已保存的运行轨迹展示模型收到了什么、回答漏掉了什么。</li>
+<li><strong>你打算改哪里？为什么？</strong>指出相关代码，解释你的想法如何解决这次失误。现在还不需要完成实现或制订好测试计划。</li>
+</ul>
+</div>
+<h2 id="lab-step-3-implement-and-test-a-change">
+  
+  
+    <a href="#lab-step-3-implement-and-test-a-change" class="anchor-heading" aria-labelledby="lab-step-3-implement-and-test-a-change"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 3 步：动手修改并测试
+  
+  
+</h2>
+    
+<p>等候课程组时就可以开始这一步。可以考虑调整读取上限、上下文压缩提示词，或检查答案的方法。仓库的<a href="https://github.com/agency-with-ai/baby-anigans/blob/main/AGENTS.md#testing-a-harness-change">测试指南</a>中有示例和直接检查的方法。</p>
+<ol type="1">
+<li><strong>明确一项改动。</strong>采用第 2 步的想法。写两个测试，一个展示预期效果，另一个展示仍然存在的局限。两位搭档先各自预测修改前后的结果，再比较预测。动手修改前把预测记录下来。</li>
+<li><strong>修改前先运行。</strong>保存两个测试的原始结果，再运行仓库自带的测试。选择能实际检验这项改动的用例，别只用第 1 步自拟的问题。</li>
+<li><strong>实现改动并重新运行。</strong>只做你提出的那项改动。保持输入文件、语言模型和设置不变，重跑两个测试和第 1 步的问题。再跑一遍仓库自带的测试。保存代码差异，分别命名并保存修改前后的结果。</li>
+<li><strong>解释发生了什么变化。</strong>在请求、工具结果或检查中，找出最早能观察到的变化，展示给搭档看。与你们的预测进行比较。这项改动能强制保证什么？哪些差异可能只是模型输出的波动？还有哪些地方可能出错？如果继续修改，记下原因，重新做对比和测试。</li>
+</ol>
+<h2 id="lab-step-4-giddy-up">
+  
+  
+    <a href="#lab-step-4-giddy-up" class="anchor-heading" aria-labelledby="lab-step-4-giddy-up"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 4 步：驾！跑起来
+  
+  
+</h2>
+    
+<h3 id="lab-4a-swap-in-fancier-models">
+  
+  
+    <a href="#lab-4a-swap-in-fancier-models" class="anchor-heading" aria-labelledby="lab-4a-swap-in-fancier-models"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4a. 换上更强的模型
+  
+  
+</h3>
+    
+<p>如果给 Baby Anigans 换一个更强的语言模型，会怎样？按 <a href="https://github.com/agency-with-ai/baby-anigans/blob/main/AGENTS.md#frontier-models-through-parley">Parley 设置说明</a>，把 <code>PARLEY_API_KEY</code> 设为你的 Parley API 密钥，然后选择一个前沿模型。自选问题和文件进行尝试。留意 Parley 每月可用的额度。</p>
+<p>探索一下，使用更强的模型后，Baby Anigans 能做什么？哪些地方表现不错？哪些地方出乎你的意料？保存一次运行的轨迹，特别是有趣的发现！</p>
+<h3 id="lab-4b-compare-pi-with-claude-code">
+  
+  
+    <a href="#lab-4b-compare-pi-with-claude-code" class="anchor-heading" aria-labelledby="lab-4b-compare-pi-with-claude-code"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4b. 比较 Pi 和 Claude Code
+  
+  
+</h3>
+    
+<p><a href="https://github.com/earendil-works/pi">Pi</a> 是一个精简、可扩展的智能体运行框架，你可以按自己的需要定制它。（<a href="https://github.com/openclaw/openclaw">OpenClaw</a> 最初就是基于 Pi 构建的。）请 Claude Code 安装 Pi，并配置好通过 Parley 使用 Opus 5.5。</p>
+<pre class="prompt"><code>帮我安装 Pi 编程智能体并接入 Parley。Pi 仓库为 https://github.com/earendil-works/pi，Parley 接口地址（兼容 OpenAI）为 https://parley.api.mit.edu/v1，Claude 模型为 claude-opus-5-5。请从环境变量 PARLEY_API_KEY 读取 Parley API 密钥。在配置中引用这个变量，不要打印或复制密钥。告诉我怎样以交互模式启动 Pi。</code></pre>
+<p>选一项小型编程任务。将使用体验与 Claude Code 做个比较，记下你尝试了什么、注意到了什么。Claude Code 的哪些功能你希望在 Pi 中也实现？你想改变哪项功能？</p>
+<p>想找灵感的话，可以浏览 <a href="https://pi.dev/packages">Pi 软件包目录</a>，看看别人做了哪些扩展、技能、提示词模板和主题。</p>
+<div class="checkoff" role="region" aria-labelledby="lab-checkoff-2">
+<h3 id="lab-checkoff-2">
+  
+  
+    <a href="#lab-checkoff-2" class="anchor-heading" aria-labelledby="lab-checkoff-2"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 2 次验收
+  
+  
+</h3>
+    
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span> <em>验收问题</em></p>
+<ul>
+<li><strong>在两个测试中，你的改动分别起到了什么作用？还有什么无法保证？</strong>展示第 3 步中修改前后的结果，说明预期效果和仍然存在的局限。</li>
+<li><strong>你用云端托管的语言模型试了什么？</strong>展示在 4a 中保存的一次运行，并解释你的发现。</li>
+<li><strong>Pi 和 Claude Code 相比如何？</strong>描述你的尝试，以及哪些功能你想照着做、哪些想改一改。</li>
+<li><strong>你会把这次学到的东西用在自己项目的什么地方？</strong>找出一条必须强制执行的指令，或一条换到新会话后仍须保留的信息，并说出你会采用什么检查方法。</li>
+</ul>
+</div>
+</div>
+
+</div>
+
+<script src="../assets/lab-page.js" defer></script>
+
+          
+
+          
+            
+          
+        </main>
+        
+<hr>
+<footer>
+  
+
+  
+
+  <div class="d-md-none mt-4 fs-2">
+    
+    
+      <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="../credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+    
+  </div>
+</footer>
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+<script src="../assets/current-module.js"></script>
+</body>
+</html>
+

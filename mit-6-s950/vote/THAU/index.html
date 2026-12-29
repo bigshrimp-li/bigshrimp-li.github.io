@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>课堂投票 · 第 1 讲</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: #1c1c1e;
+    --muted: #6b6b70;
+    --ground: #f6f6f3;
+    --card: #ffffff;
+    --line: #d6d6d0;
+    --accent: #2f5fd0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #eeeeea;
+      --muted: #9c9c97;
+      --ground: #151515;
+      --card: #222222;
+      --line: #3b3b38;
+      --accent: #7fa2ff;
+    }
+  }
+  [hidden] { display: none !important; }
+  body { margin: 0; padding: 2.5rem 1rem; background: var(--ground); color: var(--ink); font: 18px/1.45 system-ui, -apple-system, sans-serif; }
+  main { max-width: 32rem; margin: 0 auto; }
+  #room { margin: 0; color: var(--muted); font-size: .85rem; letter-spacing: .08em; }
+  h1 { margin: .3rem 0 1.4rem; font-size: 1.35rem; font-weight: 600; overflow-wrap: anywhere; }
+  #choices { display: grid; gap: .6rem; }
+  #choices.scale { grid-template-columns: repeat(5, 1fr); }
+  button, input { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: .6rem; }
+  button { padding: .85rem 1rem; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+  #choices.scale button { padding-inline: 0; text-align: center; }
+  button:hover:not(:disabled), button:focus-visible, input:focus-visible { border-color: var(--accent); outline: none; }
+  button:disabled { opacity: .45; cursor: default; }
+  form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  label { width: 100%; font-weight: 600; }
+  input { width: 7ch; padding: .7rem .8rem; letter-spacing: .15em; text-transform: uppercase; }
+  #status { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<section id="poll">
+<p id="room">课堂投票 THAU</p>
+<h1 id="prompt">你有 15 分钟为一次论文讨论做准备。你让 AI 总结指定论文，读了摘要，没读论文本身。和你原本会采用的做法相比，这个选择会怎样影响你今后在没有 AI 帮助时完成类似任务的能力？</h1>
+<div id="choices" class="choice"><button>更强</button><button>差不多</button><button>更弱</button><button>需要更多背景信息</button></div>
+<p id="status" role="status">本页供练习，选择仅在本页显示。<a href="https://agencyai.mit.edu/vote/THAU" target="_blank" rel="noopener">前往 MIT 参加课堂投票</a></p>
+</section></main>
+<style>button[aria-pressed=true]{outline:3px solid #a31f34}</style>
+<script>for(const option of document.querySelectorAll("button")){option.addEventListener("click",()=>document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===option))))}</script></body></html>

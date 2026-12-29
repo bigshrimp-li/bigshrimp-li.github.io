@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验 2：用四个问题串起论文 | 6.S950 与 AI 协作时的自主判断</title>
+<meta name="description" content="在机器学习应用项目中有效使用 AI · MIT 6.S950 中文课程">
+<meta name="author" content="Shen Shen, MIT EECS">
+<meta property="og:title" content="实验 2：用四个问题串起论文 | 6.S950 与 AI 协作时的自主判断"><meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://bigshrimp-li.github.io/mit-6-s950/lab2/">
+<link rel="canonical" href="https://bigshrimp-li.github.io/mit-6-s950/lab2/">
+<link rel="alternate" hreflang="en" href="https://agencyai.mit.edu/lab2/">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!-- Shen Shen, MIT EECS (2026). Agency with AI: Effective AI Use in Applied Machine-Learning Projects.
+https://agencyai.mit.edu/lab2/ · 2026-12-29 查阅。简体中文译本，课件改编自 https://github.com/agency-with-ai/materials 公开版。
+原作与翻译采用 CC BY-SA 4.0，第三方资料沿用原许可。Just the Docs：
+The MIT License (MIT)
+
+Copyright (c) 2016 Patrick Marsceill
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<style id="jtd-head-nav-stylesheet">.site-nav ul li a {
+  background-image: linear-gradient(-90deg, rgb(96.0392156863%, 93.662745098%, 92.0784313725%) 0%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0.8) 80%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0) 100%);
+}</style>
+<style id="jtd-nav-activation">
+  
+
+    .site-nav > ul.nav-list:first-child > li > a,
+    
+    .site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(4)) > a,
+    .site-nav > ul.nav-list:first-child > li > ul > li > ul > li a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:not(:first-child) a,
+    .site-nav li.external a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(4) > a {
+      font-weight: 600;
+      text-decoration: none;
+    }.site-nav > ul.nav-list:first-child > li:nth-child(3) > button svg,
+    .site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(4) > button svg {
+      transform: rotate(-90deg);
+    }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list,
+    .site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(4) > ul.nav-list {
+      display: block;
+    }
+  </style>
+<script src="../assets/lunr.min.js"></script>
+<script src="../assets/course-data.js"></script>
+<script src="../assets/theme.js"></script>
+</head>
+<body data-page="/lab2/" data-root="../">
+  <a class="skip-to-main" href="#main-content">跳至正文</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>链接</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>菜单</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>展开</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">（外部链接）</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>文档</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>搜索</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>已复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <header class="side-bar">
+  <div class="site-header">
+    <a href="../" data-path="/" class="site-title lh-tight"><img class="wordmark" src="../assets/title.webp" width="608" height="96" alt="6.S950 与 AI 协作时的自主判断">
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="菜单" aria-expanded="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="主导航" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="../" data-path="/" class="nav-list-link">首页</a></li><li class="nav-list-item"><a href="../syllabus/" data-path="/syllabus/" class="nav-list-link">课程大纲</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 1：界定问题与阅读文献子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-1/" data-path="/module-1/" class="nav-list-link">模块 1：界定问题与阅读文献</a><ul class="nav-list"><li class="nav-list-item"><a href="../w1/" data-path="/w1/" class="nav-list-link">第 1 讲：这门课讲什么</a></li><li class="nav-list-item"><a href="../lab1/" data-path="/lab1/" class="nav-list-link">实验 1：足够接近了吗？</a></li><li class="nav-list-item"><a href="../w2/" data-path="/w2/" class="nav-list-link">第 2 讲：阅读为什么重要</a></li><li class="nav-list-item"><a href="../lab2/" data-path="/lab2/" data-current="true" class="nav-list-link">实验 2：用四个问题串起论文</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 2：开发与智能体运行框架子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-2/" data-path="/module-2/" class="nav-list-link">模块 2：开发与智能体运行框架</a><ul class="nav-list"><li class="nav-list-item"><a href="../w3/" data-path="/w3/" class="nav-list-link">第 3 讲：凭感觉编程，还是按规格开发？</a></li><li class="nav-list-item"><a href="../lab3/" data-path="/lab3/" class="nav-list-link">实验 3：项目规格说明与文献地图</a></li><li class="nav-list-item"><a href="../w4/" data-path="/w4/" class="nav-list-link">第 4 讲：编程的抽象阶梯</a></li><li class="nav-list-item"><a href="../lab4/" data-path="/lab4/" class="nav-list-link">实验 4：站在岔路口</a></li><li class="nav-list-item"><a href="../w5/" data-path="/w5/" class="nav-list-link">第 5 讲：智能体运行框架</a></li><li class="nav-list-item"><a href="../lab5/" data-path="/lab5/" class="nav-list-link">实验 5：驾！跑起来</a></li><li class="nav-list-item"><a href="../w6/" data-path="/w6/" class="nav-list-link">第 6 讲：多智能体协作，越多越好吗？</a></li><li class="nav-list-item"><a href="../lab6/" data-path="/lab6/" class="nav-list-link">实验 6：期中检查</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 3：数据与评估子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-3/" data-path="/module-3/" class="nav-list-link">模块 3：数据与评估</a><ul class="nav-list"><li class="nav-list-item"><a href="../w7/" data-path="/w7/" class="nav-list-link">第 7 讲：外包数据</a></li><li class="nav-list-item"><a href="../lab7/" data-path="/lab7/" class="nav-list-link">实验 7：巧抓网页数据</a></li><li class="nav-list-item"><a href="../w8/" data-path="/w8/" class="nav-list-link">第 8 讲：AI 身兼两职，既生成又评判</a></li><li class="nav-list-item"><a href="../lab8/" data-path="/lab8/" class="nav-list-link">实验 8：最高法官</a></li><li class="nav-list-item"><a href="../w9/" data-path="/w9/" class="nav-list-link">第 9 讲：像设计实验一样设计评估</a></li><li class="nav-list-item"><a href="../lab9/" data-path="/lab9/" class="nav-list-link">实验 9：在 Vidia 教授的课堂上</a></li><li class="nav-list-item"><a href="../w10/" data-path="/w10/" class="nav-list-link">第 10 讲：基础版 Transformer 之外的机制</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 4：反思与写作子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-4/" data-path="/module-4/" class="nav-list-link">模块 4：反思与写作</a><ul class="nav-list"><li class="nav-list-item"><a href="../w11/" data-path="/w11/" class="nav-list-link">第 11 讲：人的理解力</a></li><li class="nav-list-item"><a href="../w12/" data-path="/w12/" class="nav-list-link">第 12 讲：总结陈词</a></li></ul></li><li class="nav-list-item"><a href="../support/" data-path="/support/" class="nav-list-link">课程支持</a></li></ul>
+  
+</nav>
+
+
+<div class="d-md-block d-none site-footer">
+  
+  
+    <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="../credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+  
+  </div>
+</header>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="搜索 6.S950 与 AI 协作时的自主判断" autocomplete="off">
+    <label for="search-input" class="search-label">
+      <span class="sr-only">搜索 6.S950 与 AI 协作时的自主判断</span>
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><use xlink:href="#svg-search"></use></svg>
+    </label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+</div>
+
+    <div class="main-content-wrap">
+      
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <div class="lab-preview">
+<h1 id="lab">
+  
+  
+    <a href="#lab" class="anchor-heading" aria-labelledby="lab"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 实验 2：用四个问题串起论文
+  
+  
+</h1>
+    
+<p class="fs-3 text-grey-dk-000">2026 年 9 月 24 日，星期四</p>
+
+
+<p>找一位同学组队。本次实验要用第 2 讲的“四问阅读法”练习读一组论文。</p>
+<ul>
+<li><strong>动机</strong> 为什么值得解决这个问题？</li>
+<li><strong>解决方案</strong> 作者怎样解决了问题？他们如何知道方法好不好？</li>
+<li><strong>既有思路</strong> 前人尝试过哪些解决办法？</li>
+<li><strong>新意</strong> 作者的做法有什么不同？</li>
+</ul>
+<p>你需要的材料都在 <a href="https://agencyai.mit.edu/lab2/lab2.zip">lab2.zip</a> 里，下载后先快速浏览一下。你和搭档各自保留一份 <code>student-note-template.md</code>。笔记可以简短，但要保留能支撑笔记内容的原文摘录。本次实验有两次验收。验收时可以查阅自己的笔记、论文和保存的对话，但不能使用 Claude。</p>
+<h2 id="lab-step-1-skim-the-focal-paper">
+  
+  
+    <a href="#lab-step-1-skim-the-focal-paper" class="anchor-heading" aria-labelledby="lab-step-1-skim-the-focal-paper"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 1 步：略读主读论文
+  
+  
+</h2>
+    
+<p>和搭档从下面选一组论文。每组有两篇论文，一篇是 <strong>主读论文</strong>，提出了你们正在考虑采用的方法，另一篇是 <strong>前作</strong>，主读论文的研究以它为基础。</p>
+<div data-tab-group="paper-pair">
+
+<section id="reading-guide" class="reading-pairs" aria-label="阅读指南">
+
+
+<div class="reading-pair-tabs" role="tablist" aria-label="阅读指南" hidden>
+<button type="button" role="tab" id="reading-guide-normalization-paper-pair-tab" aria-controls="reading-guide-normalization-paper-pair-panel" aria-selected="true" tabindex="0">归一化论文组</button>
+<button type="button" role="tab" id="reading-guide-image-editing-paper-pair-tab" aria-controls="reading-guide-image-editing-paper-pair-panel" aria-selected="false" tabindex="-1">图像编辑论文组</button>
+</div>
+<section class="reading-pair-panel" id="reading-guide-normalization-paper-pair-panel" role="tabpanel" aria-labelledby="reading-guide-normalization-paper-pair-tab" tabindex="0">
+<h3 id="reading-guide-normalization-paper-pair">
+  
+  
+    <a href="#reading-guide-normalization-paper-pair" class="anchor-heading" aria-labelledby="reading-guide-normalization-paper-pair"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 归一化论文组
+  
+  
+</h3>
+    
+<p>这是默认选项，前提是你们两人都已经能解释前馈网络、小批量、均值与方差，以及梯度下降。</p>
+<p>你们要为一个训练时每批样本数很少的网络选择归一化方法。请比较层归一化（Layer Normalization）与批归一化（Batch Normalization）。</p>
+<p><strong>阅读问题</strong> 在这两种方法下，一个样本对同批其他样本的依赖关系有何不同？</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>论文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主读论文</td>
+<td>Ba、Kiros 和 Hinton，<a href="https://agencyai.mit.edu/lab2/files/papers/normalization/layer-normalization-v1.pdf">层归一化（Layer Normalization），arXiv v1</a>（<a href="https://arxiv.org/pdf/1607.06450v1">原文</a>）</td>
+</tr>
+<tr>
+<td>前作</td>
+<td>Ioffe 和 Szegedy，<a href="https://agencyai.mit.edu/lab2/files/papers/normalization/batch-normalization-icml2015.pdf">批归一化（Batch Normalization），ICML 2015</a>（<a href="https://proceedings.mlr.press/v37/ioffe15.pdf">原文</a>）</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="reading-pair-panel" id="reading-guide-image-editing-paper-pair-panel" role="tabpanel" aria-labelledby="reading-guide-image-editing-paper-pair-tab" tabindex="0">
+<h3 id="reading-guide-image-editing-paper-pair">
+  
+  
+    <a href="#reading-guide-image-editing-paper-pair" class="anchor-heading" aria-labelledby="reading-guide-image-editing-paper-pair"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 图像编辑论文组
+  
+  
+</h3>
+    
+<p>如果你们都已经能解释迭代去噪和查询、键、值（query/key/value）注意力机制，可以选这组。</p>
+<p>你们正在考虑使用图像编辑器生成训练数据。请比较 InstructPix2Pix 与 Prompt-to-Prompt。</p>
+<p><strong>阅读问题</strong> 如果把编辑器的输入从修改后的图片描述换成一条编辑指令，哪些地方必须随之改变？</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>论文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主读论文</td>
+<td>Brooks、Holynski 和 Efros，<a href="https://agencyai.mit.edu/lab2/files/papers/image-editing/instructpix2pix-v2.pdf">InstructPix2Pix，arXiv v2</a>（<a href="https://arxiv.org/html/2211.09800v2">原文</a>）</td>
+</tr>
+<tr>
+<td>前作</td>
+<td>Hertz 等，<a href="https://agencyai.mit.edu/lab2/files/papers/image-editing/prompt-to-prompt-v1.pdf">Prompt-to-Prompt，arXiv v1</a>（<a href="https://arxiv.org/html/2208.01626v1">原文</a>）</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+</div>
+
+<p><strong>先不用 Claude，</strong>略读主读论文的摘要、引言、插图和结论。阅读时始终记着上面的阅读问题。读完两篇论文后，你要在第 3 步回答它。</p>
+<p>在笔记中写下你对四个问题的初步看法。一时答不上来也完全没关系。如果感到困惑或读不下去，记下你的疑问和没看懂的位置（如章节号、公式编号）。这份具体的问题清单正是下一轮阅读的好起点。</p>
+<h2 id="lab-step-2-ask-claude-then-check-one-claim">
+  
+  
+    <a href="#lab-step-2-ask-claude-then-check-one-claim" class="anchor-heading" aria-labelledby="lab-step-2-ask-claude-then-check-one-claim"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 2 步：向 Claude 提问，再核实一项说法
+  
+  
+</h2>
+    
+<p>你和搭档各自新开一个 Claude 对话。把 <code>/model</code> 设为 Opus 5.5，把 <code>/effort</code> 设为 medium。Opus 5.5 刚推出，如果看不到，请运行 <code>claude update</code>。</p>
+<h3 id="lab-21-ask-claude">
+  
+  
+    <a href="#lab-21-ask-claude" class="anchor-heading" aria-labelledby="lab-21-ask-claude"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2.1 向 Claude 提问
+  
+  
+</h3>
+    
+<p>把主读论文的 PDF、第 1 步写下的解释和你的问题交给 Claude。写一段提示词，请它质疑你的解释，或讲解你没看懂的地方。如果不知道从何入手，可以改写下面这段话，把每个 <code>&lt;...&gt;</code> 换成自己的内容。</p>
+<pre class="prompt"><code>以下是我对这篇论文的理解和没看懂的地方。&lt;你在第 1 步的笔记&gt;。请质疑我对问题和方法的解释，并讲解我没看懂的地方。请指出能支持你回答的章节、公式或插图。</code></pre>
+<p>和搭档简单比较一下 Claude 分别给你们的回答。</p>
+<h3 id="lab-22-check-one-claim">
+  
+  
+    <a href="#lab-22-check-one-claim" class="anchor-heading" aria-labelledby="lab-22-check-one-claim"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2.2 核实一项说法
+  
+  
+</h3>
+    
+<p>从 Claude 的回答中选一条说法，打开它引用的论文段落。如果 Claude 没有指出位置，或所指的位置不存在，请自己找到相关内容。判断论文是支持这条说法、与之矛盾，还是未能给出定论。</p>
+<p>在笔记中记下这条说法、核查位置、查到的内容和你的判断。如果没找到相关内容，请注明查找过哪些地方，并把这条说法标为“尚无定论”。</p>
+<p><a id="lab-checkoff-1"></a></p>
+<p><strong>请课程组进行第 1 次验收。</strong>展示你最初的解释、记下的问题，以及核查这条说法的过程和结果。准备好回答与论文本身有关的问题。</p>
+<h2 id="lab-step-3-read-both-papers-and-assess-claudes-answers">
+  
+  
+    <a href="#lab-step-3-read-both-papers-and-assess-claudes-answers" class="anchor-heading" aria-labelledby="lab-step-3-read-both-papers-and-assess-claudes-answers"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 3 步：阅读两篇论文，评估 Claude 的回答
+  
+  
+</h2>
+    
+<h3 id="lab-31-write-your-own-answers">
+  
+  
+    <a href="#lab-31-write-your-own-answers" class="anchor-heading" aria-labelledby="lab-31-write-your-own-answers"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3.1 写出自己的答案
+  
+  
+</h3>
+    
+<p><strong>先不用 Claude，</strong>仔细阅读选定的两篇论文，回答下面的四个问题和你们这组论文的阅读问题。根据课程组在第 1 次验收时的提问，决定哪些部分最值得细读。对照论文重新回答四个问题，不要凭记忆作答。第 1 步的答案保持原样，方便在 3.3 中比较。在答案旁标出原文位置，附上摘录。</p>
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span> <em>验收问题</em><br />
+请边做边准备答案，实验说明会告诉你何时请课程组验收。</p>
+<ul>
+<li><strong>动机。为什么值得解决这个问题？</strong></li>
+<li><strong>解决方案。作者怎样解决了问题？他们如何知道方法好不好？</strong></li>
+<li><strong>既有思路。前人尝试过哪些解决办法？</strong>先讲前作，再列出主读论文讨论的其他早期方法。</li>
+<li><strong>新意。作者的做法有什么不同？</strong>每一处不同带来了什么影响，无论好坏？</li>
+<li><strong>阅读问题。回答你所选论文组的阅读问题。</strong></li>
+</ul>
+</div>
+<p>把答案写在笔记里。</p>
+<h3 id="lab-32-ask-claude-to-compare-the-papers">
+  
+  
+    <a href="#lab-32-ask-claude-to-compare-the-papers" class="anchor-heading" aria-labelledby="lab-32-ask-claude-to-compare-the-papers"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3.2 请 Claude 比较两篇论文
+  
+  
+</h3>
+    
+<p>沿用第 2 步的对话，转而讨论前作。改写下面的提示词，把每个 <code>&lt;...&gt;</code> 换成自己的内容。</p>
+<pre class="prompt"><code>请比较《&lt;主读论文标题&gt;》和《&lt;前作标题&gt;》，回答我的阅读问题“&lt;你的阅读问题&gt;”。还请解释早期研究如何解决这个问题，主读论文的做法有何不同，以及现有证据仍无法确定什么。请指出能支持你回答的章节、公式或插图。</code></pre>
+<p>阅读 Claude 的回复，在笔记里回答以下问题。</p>
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span></p>
+<ul>
+<li><strong>对于阅读问题，Claude 的回答和你在 3.1 中的回答有何异同？</strong></li>
+<li><strong>你还有哪些问题答不上来吗？</strong>现在你可以做些什么来补上这块空白，例如重读某一节、推导一个公式或试一个小例子？</li>
+</ul>
+</div>
+<p>如果还有疑问没解决，请说明你查过什么、卡在哪里、需要什么帮助。</p>
+<h3 id="lab-33-find-the-gap-in-your-reading">
+  
+  
+    <a href="#lab-33-find-the-gap-in-your-reading" class="anchor-heading" aria-labelledby="lab-33-find-the-gap-in-your-reading"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3.3 找出阅读中的盲点
+  
+  
+</h3>
+    
+<p><strong>先不用 Claude，</strong>把第 1 步的答案与你在 3.1 中的答案、Claude 在 3.2 中的回答进行比较。</p>
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span></p>
+<ul>
+<li><strong>四个问题中，哪一个是第 1 步略读时错得最多或没答出来的？</strong>指出你后来必须读懂论文的哪一部分才能补上。</li>
+<li><strong>下次读论文时你会怎么调整？</strong>请根据上面指出的那部分内容提出一项具体改动。</li>
+</ul>
+</div>
+<h2 id="lab-step-4-skim-a-new-paper-with-the-recipe">
+  
+  
+    <a href="#lab-step-4-skim-a-new-paper-with-the-recipe" class="anchor-heading" aria-labelledby="lab-step-4-skim-a-new-paper-with-the-recipe"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 4 步：用四问阅读法略读一篇新论文
+  
+  
+</h2>
+    
+<p><strong>先不用 Claude，</strong>按照第 1 步略读主读论文的方式，略读你们这组的后续论文。它建立在前两篇论文的基础上。这次请试试你在 3.3 提出的改动。</p>
+<ul>
+<li>归一化论文组：<a href="https://arxiv.org/abs/1803.08494v3">组归一化（Group Normalization），arXiv v3</a>（2018）</li>
+<li>图像编辑论文组：<a href="https://arxiv.org/abs/2306.10012v3">MagicBrush，arXiv v3</a>（2023）</li>
+</ul>
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span></p>
+<ul>
+<li><strong>这篇后续论文的动机、解决方案、既有思路和新意分别是什么？</strong></li>
+<li><strong>这一次，四个问题中哪些问题的作答情况变了？</strong>把第 4 步的答案与第 1 步针对主读论文的答案做比较。说说有多少差异能归因于你调整了阅读方法，还有哪些可能的原因。如果没有差别，也请说明。</li>
+</ul>
+</div>
+<p><a id="lab-checkoff-2"></a></p>
+<p><strong>请课程组进行第 2 次验收。</strong>准备好解释第 3 步和第 4 步的答案，包括你尝试的改动。</p>
+<h2 id="lab-reflect-and-share">
+  
+  
+    <a href="#lab-reflect-and-share" class="anchor-heading" aria-labelledby="lab-reflect-and-share"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 反思与分享
+  
+  
+</h2>
+    
+<p>下面的问题能帮助我们互相学习使用 AI 的经验。你的答案也能作为 <a href="../syllabus/#grading" data-path="/syllabus/">个人作品集</a>里 AI 使用案例的素材。等待第 2 次验收时就开始反思。</p>
+<ul>
+<li><strong>Claude 在帮你理解论文时和搭档有什么不同？</strong>请从你与 Claude 的对话和与搭档的讨论中各举一例。</li>
+<li><strong>实验总共花了多长时间？</strong>注明是实测还是估算。有哪些证据能说明 Claude 节省了你的时间？如果没有，也请说明。</li>
+</ul>
+<p>鼓励大家分享。请把导出的对话发到 <strong>Labs（实验）</strong> 板块，入口在 <a href="https://agencyai.mit.edu/forum/">课程论坛</a>（原站链接目前返回 404）。根据上面第一个问题的答案补充两句话，说明 Claude 帮你核查了什么、哪些内容仍然需要你亲自阅读。可以在论坛匿名发帖，并保存自己的帖子，学期末再通过 Canvas 提交评分。</p>
+
+</div>
+
+<script src="../assets/lab-page.js" defer></script>
+
+          
+
+          
+            
+          
+        </main>
+        
+<hr>
+<footer>
+  
+
+  
+
+  <div class="d-md-none mt-4 fs-2">
+    
+    
+      <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="../credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+    
+  </div>
+</footer>
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+<script src="../assets/current-module.js"></script>
+</body>
+</html>
+

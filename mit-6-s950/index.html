@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首页 | 6.S950 与 AI 协作时的自主判断</title>
+<meta name="description" content="在机器学习应用项目中有效使用 AI · MIT 6.S950 中文课程">
+<meta name="author" content="Shen Shen, MIT EECS">
+<meta property="og:title" content="首页 | 6.S950 与 AI 协作时的自主判断"><meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://bigshrimp-li.github.io/mit-6-s950/">
+<link rel="canonical" href="https://bigshrimp-li.github.io/mit-6-s950/">
+<link rel="alternate" hreflang="en" href="https://agencyai.mit.edu/">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!-- Shen Shen, MIT EECS (2026). Agency with AI: Effective AI Use in Applied Machine-Learning Projects.
+https://agencyai.mit.edu/ · 2026-12-29 查阅。简体中文译本，课件改编自 https://github.com/agency-with-ai/materials 公开版。
+原作与翻译采用 CC BY-SA 4.0，第三方资料沿用原许可。Just the Docs：
+The MIT License (MIT)
+
+Copyright (c) 2016 Patrick Marsceill
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+<link rel="icon" type="image/png" href="./assets/favicon.png">
+<link rel="stylesheet" href="./assets/theme.css">
+<style id="jtd-head-nav-stylesheet">.site-nav ul li a {
+  background-image: linear-gradient(-90deg, rgb(96.0392156863%, 93.662745098%, 92.0784313725%) 0%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0.8) 80%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0) 100%);
+}</style>
+<style id="jtd-nav-activation">
+  
+
+    
+    .site-nav > ul.nav-list:first-child > li:not(:nth-child(1)) > a,
+    .site-nav > ul.nav-list:first-child > li > ul > li a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:not(:first-child) a,
+    .site-nav li.external a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:first-child > li:nth-child(1) > a {
+      font-weight: 600;
+      text-decoration: none;
+    }.site-nav > ul.nav-list:first-child > li:nth-child(1) > button svg {
+      transform: rotate(-90deg);
+    }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(1) > ul.nav-list {
+      display: block;
+    }
+  </style>
+<script src="./assets/lunr.min.js"></script>
+<script src="./assets/course-data.js"></script>
+<script src="./assets/theme.js"></script>
+</head>
+<body data-page="/" data-root="./">
+  <a class="skip-to-main" href="#main-content">跳至正文</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>链接</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>菜单</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>展开</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">（外部链接）</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>文档</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>搜索</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>已复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <header class="side-bar">
+  <div class="site-header">
+    <a href="./" data-path="/" data-current="true" class="site-title lh-tight"><img class="wordmark" src="./assets/title.webp" width="608" height="96" alt="6.S950 与 AI 协作时的自主判断">
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="菜单" aria-expanded="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="主导航" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="./" data-path="/" data-current="true" class="nav-list-link">首页</a></li><li class="nav-list-item"><a href="./syllabus/" data-path="/syllabus/" class="nav-list-link">课程大纲</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 1：界定问题与阅读文献子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="./module-1/" data-path="/module-1/" class="nav-list-link">模块 1：界定问题与阅读文献</a><ul class="nav-list"><li class="nav-list-item"><a href="./w1/" data-path="/w1/" class="nav-list-link">第 1 讲：这门课讲什么</a></li><li class="nav-list-item"><a href="./lab1/" data-path="/lab1/" class="nav-list-link">实验 1：足够接近了吗？</a></li><li class="nav-list-item"><a href="./w2/" data-path="/w2/" class="nav-list-link">第 2 讲：阅读为什么重要</a></li><li class="nav-list-item"><a href="./lab2/" data-path="/lab2/" class="nav-list-link">实验 2：用四个问题串起论文</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 2：开发与智能体运行框架子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="./module-2/" data-path="/module-2/" class="nav-list-link">模块 2：开发与智能体运行框架</a><ul class="nav-list"><li class="nav-list-item"><a href="./w3/" data-path="/w3/" class="nav-list-link">第 3 讲：凭感觉编程，还是按规格开发？</a></li><li class="nav-list-item"><a href="./lab3/" data-path="/lab3/" class="nav-list-link">实验 3：项目规格说明与文献地图</a></li><li class="nav-list-item"><a href="./w4/" data-path="/w4/" class="nav-list-link">第 4 讲：编程的抽象阶梯</a></li><li class="nav-list-item"><a href="./lab4/" data-path="/lab4/" class="nav-list-link">实验 4：站在岔路口</a></li><li class="nav-list-item"><a href="./w5/" data-path="/w5/" class="nav-list-link">第 5 讲：智能体运行框架</a></li><li class="nav-list-item"><a href="./lab5/" data-path="/lab5/" class="nav-list-link">实验 5：驾！跑起来</a></li><li class="nav-list-item"><a href="./w6/" data-path="/w6/" class="nav-list-link">第 6 讲：多智能体协作，越多越好吗？</a></li><li class="nav-list-item"><a href="./lab6/" data-path="/lab6/" class="nav-list-link">实验 6：期中检查</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 3：数据与评估子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="./module-3/" data-path="/module-3/" class="nav-list-link">模块 3：数据与评估</a><ul class="nav-list"><li class="nav-list-item"><a href="./w7/" data-path="/w7/" class="nav-list-link">第 7 讲：外包数据</a></li><li class="nav-list-item"><a href="./lab7/" data-path="/lab7/" class="nav-list-link">实验 7：巧抓网页数据</a></li><li class="nav-list-item"><a href="./w8/" data-path="/w8/" class="nav-list-link">第 8 讲：AI 身兼两职，既生成又评判</a></li><li class="nav-list-item"><a href="./lab8/" data-path="/lab8/" class="nav-list-link">实验 8：最高法官</a></li><li class="nav-list-item"><a href="./w9/" data-path="/w9/" class="nav-list-link">第 9 讲：像设计实验一样设计评估</a></li><li class="nav-list-item"><a href="./lab9/" data-path="/lab9/" class="nav-list-link">实验 9：在 Vidia 教授的课堂上</a></li><li class="nav-list-item"><a href="./w10/" data-path="/w10/" class="nav-list-link">第 10 讲：基础版 Transformer 之外的机制</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 4：反思与写作子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="./module-4/" data-path="/module-4/" class="nav-list-link">模块 4：反思与写作</a><ul class="nav-list"><li class="nav-list-item"><a href="./w11/" data-path="/w11/" class="nav-list-link">第 11 讲：人的理解力</a></li><li class="nav-list-item"><a href="./w12/" data-path="/w12/" class="nav-list-link">第 12 讲：总结陈词</a></li></ul></li><li class="nav-list-item"><a href="./support/" data-path="/support/" class="nav-list-link">课程支持</a></li></ul>
+  
+</nav>
+
+
+<div class="d-md-block d-none site-footer">
+  
+  
+    <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="./credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+  
+  </div>
+</header>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="搜索 6.S950 与 AI 协作时的自主判断" autocomplete="off">
+    <label for="search-input" class="search-label">
+      <span class="sr-only">搜索 6.S950 与 AI 协作时的自主判断</span>
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><use xlink:href="#svg-search"></use></svg>
+    </label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+</div>
+
+    <div class="main-content-wrap">
+      
+      <div id="main-content" class="main-content">
+        <main>
+<div class="hero">
+  <svg class="mark" style="width:var(--hero-width);height:auto;margin-bottom:1.1rem" viewBox="0 0 608 575" role="img" aria-label="智能体工具、电气工程与计算机科学基础、机器学习应用项目的交集是自主判断力">
+    <circle cx="304" cy="201" r="200" stroke="#a28ac2" stroke-width="1.5" fill="#a084cb" fill-opacity=".27"/>
+    <circle cx="201" cy="374" r="200" stroke="#77c6da" stroke-width="1.5" fill="#89cadc" fill-opacity=".27"/>
+    <circle cx="407" cy="374" r="200" stroke="#e28eb4" stroke-width="1.5" fill="#da9dc0" fill-opacity=".27"/>
+    <g text-anchor="middle" font-size="32" fill="#737478">
+      <text x="304" y="86">EECS</text><text x="304" y="130">基础知识</text>
+      <text x="95" y="406">AI 智能体</text><text x="95" y="450">工具</text>
+      <text x="508" y="406">机器学习</text><text x="508" y="450">应用项目</text>
+      <text x="304" y="325" font-weight="bold" fill="#111">自主判断力</text>
+    </g>
+  </svg>
+  <img class="wordmark" src="./assets/title.webp" width="608" height="96" alt="与 AI 协作时的自主判断" />
+  <p class="tagline">在机器学习应用项目中有效使用 AI</p>
+</div>
+<ul>
+  <li><strong>6.S950</strong> 与 AI 协作时的自主判断：在机器学习应用项目中有效使用 AI（2026 年秋季）</li>
+  <li><strong>授课教师</strong>　<a href="https://shenshen.mit.edu">Shen Shen</a></li>
+  <li><strong>课程级别与学分</strong>　本科，12 学分。可计入第 6 系学生的电气工程与计算机科学（EECS）选修学分。</li>
+  <li><strong>先修课程</strong>　
+<span class="tipwrap"><a href="https://introml.mit.edu">6.390</a><span class="tiptext"><b class="tt-name">机器学习导论</b><span class="tt-desc">从优化的角度介绍机器学习的原理与算法，内容包括监督学习、无监督学习与强化学习中的线性和非线性模型，重点是基于梯度的方法和神经网络架构。有算法基础会有帮助。</span></span></span>、
+<span class="tipwrap"><a href="https://py.mit.edu">6.101</a><span class="tiptext"><b class="tt-name">编程基础</b><span class="tt-desc">介绍编程的基本概念，培养用编程语言的基本方法解决抽象问题的能力。课程涵盖编程与 Python 基础、计算概念、软件工程、算法技巧、数据类型及递归。实验部分包括软件设计、构建和设计方案的实现。</span></span></span> 和
+<span class="tipwrap"><a href="https://student.mit.edu/catalog/search.cgi?search=6.121">6.121</a><span class="tiptext"><b class="tt-name">算法导论</b><span class="tt-desc">介绍如何为计算问题建立数学模型，以及解决这些问题的常用算法、算法范式和数据结构。课程强调算法与编程的关系，介绍基本的性能指标和分析方法。</span></span></span>。<strong>严格执行先修要求。</strong></li>
+  <li><strong>上课时间和地点</strong>　每周二下午 2:30 至 4:00 在 37-212 上讲授课，每周四下午 2:30 至 4:00 在 32-044 上实验课。</li>
+  <li><strong>选课</strong>　<strong><em>名额有限</em></strong>
+    <ul>
+      <li>报名已结束，所有获得名额的学生都已收到通知。</li>
+      <li>受容量限制，不接受旁听注册或跨校选课。</li>
+    </ul>
+  </li>
+  <li><strong>课程简介</strong>　这门课探讨如何在本科生科研机会计划（UROP）或工程硕士（MEng）项目等机器学习应用工作中有效使用 AI 智能体工具。除了熟练使用工具，你还会培养自主判断力，懂得哪些工作可以交给 AI，哪些结果需要核实，哪些事应当自己做。课程介绍按规格开发、上下文管理和智能体运行框架工程等实践方法。我们还会探讨基础版 Transformer 之外的机制，解释大语言模型会在哪些情况下因自身的设计而失效、为何失效，以及如何设计评估来衡量这些失效。每个新概念都会联系到电气工程与计算机科学中由来已久的原理，重点考察真正的新意。课程包含一个贯穿全学期的项目。你要对照原文核实 AI 辅助阅读得出的结论，并据此绘制领域文献地图，与智能体一起从零开发一个小型机器学习组件，审查外包数据集，并核查产出及其评判者。推进项目的同时，你还会逐步积累一份包含可复用 AI 工作流程的个人作品集。</li>
+</ul>
+</main>
+        
+<hr>
+<footer>
+  
+
+  
+
+  <div class="d-md-none mt-4 fs-2">
+    
+    
+      <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="./credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+    
+  </div>
+</footer>
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+<script src="./assets/current-module.js"></script>
+</body>
+</html>
+

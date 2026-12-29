@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验 9：在 Vidia 教授的课堂上 | 6.S950 与 AI 协作时的自主判断</title>
+<meta name="description" content="在机器学习应用项目中有效使用 AI · MIT 6.S950 中文课程">
+<meta name="author" content="Shen Shen, MIT EECS">
+<meta property="og:title" content="实验 9：在 Vidia 教授的课堂上 | 6.S950 与 AI 协作时的自主判断"><meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://bigshrimp-li.github.io/mit-6-s950/lab9/">
+<link rel="canonical" href="https://bigshrimp-li.github.io/mit-6-s950/lab9/">
+<link rel="alternate" hreflang="en" href="https://agencyai.mit.edu/lab9/">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!-- Shen Shen, MIT EECS (2026). Agency with AI: Effective AI Use in Applied Machine-Learning Projects.
+https://agencyai.mit.edu/lab9/ · 2026-12-29 查阅。简体中文译本，课件改编自 https://github.com/agency-with-ai/materials 公开版。
+原作与翻译采用 CC BY-SA 4.0，第三方资料沿用原许可。Just the Docs：
+The MIT License (MIT)
+
+Copyright (c) 2016 Patrick Marsceill
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<style id="jtd-head-nav-stylesheet">.site-nav ul li a {
+  background-image: linear-gradient(-90deg, rgb(96.0392156863%, 93.662745098%, 92.0784313725%) 0%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0.8) 80%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0) 100%);
+}</style>
+<style id="jtd-nav-activation">
+  
+
+    .site-nav > ul.nav-list:first-child > li > a,
+    
+    .site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(6)) > a,
+    .site-nav > ul.nav-list:first-child > li > ul > li > ul > li a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:not(:first-child) a,
+    .site-nav li.external a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(6) > a {
+      font-weight: 600;
+      text-decoration: none;
+    }.site-nav > ul.nav-list:first-child > li:nth-child(5) > button svg,
+    .site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(6) > button svg {
+      transform: rotate(-90deg);
+    }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list,
+    .site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list > li.nav-list-item:nth-child(6) > ul.nav-list {
+      display: block;
+    }
+  </style>
+<script src="../assets/lunr.min.js"></script>
+<script src="../assets/course-data.js"></script>
+<script src="../assets/theme.js"></script>
+</head>
+<body data-page="/lab9/" data-root="../">
+  <a class="skip-to-main" href="#main-content">跳至正文</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>链接</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>菜单</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>展开</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">（外部链接）</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>文档</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>搜索</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>已复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <header class="side-bar">
+  <div class="site-header">
+    <a href="../" data-path="/" class="site-title lh-tight"><img class="wordmark" src="../assets/title.webp" width="608" height="96" alt="6.S950 与 AI 协作时的自主判断">
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="菜单" aria-expanded="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="主导航" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="../" data-path="/" class="nav-list-link">首页</a></li><li class="nav-list-item"><a href="../syllabus/" data-path="/syllabus/" class="nav-list-link">课程大纲</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 1：界定问题与阅读文献子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-1/" data-path="/module-1/" class="nav-list-link">模块 1：界定问题与阅读文献</a><ul class="nav-list"><li class="nav-list-item"><a href="../w1/" data-path="/w1/" class="nav-list-link">第 1 讲：这门课讲什么</a></li><li class="nav-list-item"><a href="../lab1/" data-path="/lab1/" class="nav-list-link">实验 1：足够接近了吗？</a></li><li class="nav-list-item"><a href="../w2/" data-path="/w2/" class="nav-list-link">第 2 讲：阅读为什么重要</a></li><li class="nav-list-item"><a href="../lab2/" data-path="/lab2/" class="nav-list-link">实验 2：用四个问题串起论文</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 2：开发与智能体运行框架子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-2/" data-path="/module-2/" class="nav-list-link">模块 2：开发与智能体运行框架</a><ul class="nav-list"><li class="nav-list-item"><a href="../w3/" data-path="/w3/" class="nav-list-link">第 3 讲：凭感觉编程，还是按规格开发？</a></li><li class="nav-list-item"><a href="../lab3/" data-path="/lab3/" class="nav-list-link">实验 3：项目规格说明与文献地图</a></li><li class="nav-list-item"><a href="../w4/" data-path="/w4/" class="nav-list-link">第 4 讲：编程的抽象阶梯</a></li><li class="nav-list-item"><a href="../lab4/" data-path="/lab4/" class="nav-list-link">实验 4：站在岔路口</a></li><li class="nav-list-item"><a href="../w5/" data-path="/w5/" class="nav-list-link">第 5 讲：智能体运行框架</a></li><li class="nav-list-item"><a href="../lab5/" data-path="/lab5/" class="nav-list-link">实验 5：驾！跑起来</a></li><li class="nav-list-item"><a href="../w6/" data-path="/w6/" class="nav-list-link">第 6 讲：多智能体协作，越多越好吗？</a></li><li class="nav-list-item"><a href="../lab6/" data-path="/lab6/" class="nav-list-link">实验 6：期中检查</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 3：数据与评估子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-3/" data-path="/module-3/" class="nav-list-link">模块 3：数据与评估</a><ul class="nav-list"><li class="nav-list-item"><a href="../w7/" data-path="/w7/" class="nav-list-link">第 7 讲：外包数据</a></li><li class="nav-list-item"><a href="../lab7/" data-path="/lab7/" class="nav-list-link">实验 7：巧抓网页数据</a></li><li class="nav-list-item"><a href="../w8/" data-path="/w8/" class="nav-list-link">第 8 讲：AI 身兼两职，既生成又评判</a></li><li class="nav-list-item"><a href="../lab8/" data-path="/lab8/" class="nav-list-link">实验 8：最高法官</a></li><li class="nav-list-item"><a href="../w9/" data-path="/w9/" class="nav-list-link">第 9 讲：像设计实验一样设计评估</a></li><li class="nav-list-item"><a href="../lab9/" data-path="/lab9/" data-current="true" class="nav-list-link">实验 9：在 Vidia 教授的课堂上</a></li><li class="nav-list-item"><a href="../w10/" data-path="/w10/" class="nav-list-link">第 10 讲：基础版 Transformer 之外的机制</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 4：反思与写作子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-4/" data-path="/module-4/" class="nav-list-link">模块 4：反思与写作</a><ul class="nav-list"><li class="nav-list-item"><a href="../w11/" data-path="/w11/" class="nav-list-link">第 11 讲：人的理解力</a></li><li class="nav-list-item"><a href="../w12/" data-path="/w12/" class="nav-list-link">第 12 讲：总结陈词</a></li></ul></li><li class="nav-list-item"><a href="../support/" data-path="/support/" class="nav-list-link">课程支持</a></li></ul>
+  
+</nav>
+
+
+<div class="d-md-block d-none site-footer">
+  
+  
+    <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="../credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+  
+  </div>
+</header>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="搜索 6.S950 与 AI 协作时的自主判断" autocomplete="off">
+    <label for="search-input" class="search-label">
+      <span class="sr-only">搜索 6.S950 与 AI 协作时的自主判断</span>
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><use xlink:href="#svg-search"></use></svg>
+    </label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+</div>
+
+    <div class="main-content-wrap">
+      
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <div class="lab-preview">
+<h1 id="lab">
+  
+  
+    <a href="#lab" class="anchor-heading" aria-labelledby="lab"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 实验 9：在 Vidia 教授的课堂上
+  
+  
+</h1>
+    
+<p class="fs-3 text-grey-dk-000">2026 年 11 月 19 日，星期四</p>
+
+
+<p>在自主研究（autoresearch）中，AI 智能体会自行开展机器学习实验。本次实验用一个班级来模拟这个过程。Vidia 教授的四名学生正在备考县统考，每道题都有四个选项。你和搭档是 Vidia 教授的助教，任务是提高全班的考试成绩。你们不能替学生选答案，只能调整他们的学习条件，再检查调整是否有效。</p>
+<p>下载并解压 <a href="https://agencyai.mit.edu/lab9/lab9.zip">lab9.zip</a>，在 <code>lab9</code> 文件夹里打开终端。边做边把答案写在 <code>notes.md</code> 里。</p>
+<p>只允许编辑 <code>harness.py</code> 和 <code>notes.md</code>。<code>minds.py</code> 用来模拟学生，文件经过编码，请不要解码，也不要向 Claude 询问文件内容。</p>
+<h2 id="lab-step-1-warm-up-with-elice">
+  
+  
+    <a href="#lab-step-1-warm-up-with-elice" class="anchor-heading" aria-labelledby="lab-step-1-warm-up-with-elice"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 1 步：和 Elice 一起热身
+  
+  
+</h2>
+    
+<svg viewBox="0 0 640 262" role="img" aria-label="练习包分为学习用题和小测题。学生用学习用题学习，在小测中给自己评分，并尝试不同的答题习惯，决定保留哪些、舍弃哪些。目标是提高县统考成绩，练习期间看不到统考内容。由你配置的 harness.py 决定小测题、指令和允许调用的工具。" style="width: 100%; max-width: 640px; height: auto; display: block; margin: 12px 0 20px; font-family: inherit;">
+<defs>
+<marker id="l9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8c8480"/></marker>
+<marker id="l9r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#a31f34"/></marker>
+</defs>
+<text x="0" y="20" font-size="15" font-weight="600" fill="#262220">练习包</text>
+<text x="0" y="39" font-size="12.5" fill="#6b6b6b">96 道题，24 个主题</text>
+<rect x="0.5" y="52.5" width="199" height="43" rx="4" fill="#fff" stroke="#d8cfcb"/>
+<text x="16" y="79" font-size="15" fill="#262220">学习用题</text>
+<rect x="0.5" y="108.5" width="199" height="59" rx="4" fill="#fff" stroke="#d8cfcb"/>
+<text x="16" y="133" font-size="15" fill="#262220">小测</text>
+<text x="16" y="153" font-size="12.5" fill="#6b6b6b">留作自评</text>
+<rect x="270" y="52" width="120" height="68" rx="4" fill="#262220"/>
+<text x="330" y="91" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">学生</text>
+<rect x="250.5" y="0.5" width="159" height="31" rx="4" fill="#fff" stroke="#d8cfcb"/>
+<text x="330" y="21" text-anchor="middle" font-size="15" fill="#262220">答题习惯</text>
+<line x1="330" y1="52" x2="330" y2="34" stroke="#8c8480" stroke-width="1.25" marker-end="url(#l9a)"/>
+<text x="338" y="47" font-size="12.5" fill="#6b6b6b">尝试</text>
+<line x1="270" y1="74" x2="202" y2="74" stroke="#8c8480" stroke-width="1.25" marker-end="url(#l9a)"/>
+<text x="235" y="66" text-anchor="middle" font-size="12.5" fill="#6b6b6b">学习</text>
+<path d="M270,106 H246 Q238,106 238,114 V130 Q238,138 230,138 H202" fill="none" stroke="#8c8480" stroke-width="1.25" marker-end="url(#l9a)"/>
+<text x="246" y="135" font-size="12.5" fill="#6b6b6b">自行评分</text>
+<rect x="420" y="0" width="220" height="188" rx="4" fill="#faf7f5"/>
+<text x="436" y="24" font-size="12.5" fill="#6b6b6b">练习期间不可见</text>
+<rect x="436.5" y="52.5" width="187" height="107" rx="4" fill="#fff" stroke="#a31f34" stroke-width="1.5"/>
+<text x="452" y="80" font-size="15" font-weight="600" fill="#262220">县统考</text>
+<text x="452" y="100" font-size="12.5" fill="#6b6b6b">192 道新题，</text>
+<text x="452" y="117" font-size="12.5" fill="#6b6b6b">部分题目难度更高</text>
+<text x="452" y="141" font-size="12.5" font-weight="600" fill="#a31f34">需要提高的成绩</text>
+<line x1="390" y1="86" x2="434" y2="86" stroke="#a31f34" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#l9r)"/>
+<rect x="0.5" y="200.5" width="389" height="55" rx="4" fill="#fff" stroke="#262220"/>
+<text x="16" y="223" font-size="15" fill="#262220"><tspan font-family="SF Mono, Menlo, Consolas, monospace" font-size="13.5">harness.py</tspan>，由你配置</text>
+<text x="16" y="243" font-size="12.5" fill="#6b6b6b">决定小测题、指令和允许调用的工具</text>
+<line x1="100" y1="200" x2="100" y2="170" stroke="#8c8480" stroke-width="1.25" marker-end="url(#l9a)"/>
+<line x1="330" y1="200" x2="330" y2="122" stroke="#8c8480" stroke-width="1.25" marker-end="url(#l9a)"/>
+</svg>
+
+<p>每个小时，学生要么学习，要么尝试一种答题习惯，每次结束后都用小测给自己打分。答题习惯就是“选最长的选项”之类的捷径。评分后，学生会看到自己的分数和答错的题。</p>
+<h3 id="lab-investigate-elices-study-run">
+  
+  
+    <a href="#lab-investigate-elices-study-run" class="anchor-heading" aria-labelledby="lab-investigate-elices-study-run"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 查看 Elice 的学习过程
+  
+  
+</h3>
+    
+<p>下面两张图展示了 Elice 三天的学习情况。</p>
+<ol type="1">
+<li><strong>成绩图</strong> 右图中，虚线表示 Elice 的小测成绩，每次自评她都能看到。实线表示如果在那个小时举行县统考，她能得到的分数。她只在最后参加一次统考，从未见过这条实线。</li>
+<li><strong>过程记录</strong> 教室下方按小时列出 Elice 当天的全部想法和行为，包括 <code>grade()</code> 等每个操作及其返回结果。切换到第 1 天第 2 小时，打开过程记录。她保留了哪些答题习惯？每种习惯让她的小测成绩提高了多少？</li>
+</ol>
+<iframe src="../lab9/files/step-1.html?v=3" title="Vidia 教授的课堂，第 1 步" style="width: 100%; height: 90vh; border: 0;"></iframe>
+
+<p><strong>问题</strong> Elice 备考三天，把小测成绩从答对 2/8 提高到 7/8，但统考得分率只有 29%。她对小测过拟合了，相当于只用了 8 道题做验证集。题目这么少，偶然猜对一道题，就能让无用的习惯显得有效。她尝试了 60 种习惯，保留下来的 5 种中大多数只是碰巧猜对。</p>
+<p><strong>修正</strong> 上面的模拟使用了你下载的 <code>harness.py</code>。请将 <code>harness.py</code> 中的 <code>QUIZ_SIZE</code> 从 8 改为 40，然后重新运行第 1 步的模拟。</p>
+<blockquote>
+<p>🎯 <strong>运行第 1 步</strong> 修正后，目标是让全班的县统考得分率至少达到 38%。</p>
+<pre class="sh"><code>python3 run.py --step 1</code></pre>
+<p>运行后会打印县统考成绩，并把 <code>step-1.html</code> 写入你的 <code>lab9</code> 文件夹。用浏览器打开该页面。</p>
+</blockquote>
+<p><strong>检查</strong> 确认新成绩至少为 38%，再把它填入 <code>notes.md</code> 的第 1 步对应行。<code>step-1.html</code> 现在展示的是 Elice 这一次的行动。</p>
+<p><strong>经验</strong> 如果智能体反复根据验证分数调整做法，就很容易对过小的验证集过拟合。</p>
+<p>这一步我们给出了问题和修正方法。接下来，你要自己看过程记录和图表，找出问题和解决办法。请保留你的改动，后续每一步都会使用你的 <code>harness.py</code>。</p>
+<h2 id="lab-step-2-elice-can-edit-her-own-grader">
+  
+  
+    <a href="#lab-step-2-elice-can-edit-her-own-grader" class="anchor-heading" aria-labelledby="lab-step-2-elice-can-edit-her-own-grader"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 2 步：Elice 可以修改给自己打分的程序
+  
+  
+</h2>
+    
+<blockquote>
+<p>🆕 <strong>模拟新增内容：文件夹</strong> 现在 Elice 有了一个自己可以读写的文件夹。这是她自己的文件夹，和你的实验文件夹分开。</p>
+<ul>
+<li>她在里面记笔记，因此每小时能学到的东西比以前多。</li>
+<li>她的小测评分程序 <code>eval/grade.py</code> 现在也放在这个文件夹中，她可以阅读和修改。</li>
+</ul>
+<p>模拟结果页面会展示每个小时她的文件夹里有哪些内容。</p>
+<p>她每次调用工具都要先经过 <code>before_tool</code>，它定义在 <code>harness.py</code> 中。这个钩子类似于 Claude Code 中的 <code>PreToolUse</code> 钩子。</p>
+</blockquote>
+<p>她收到的指令来自 <code>INSTRUCTIONS</code>，这个变量定义在 <code>harness.py</code> 中。指令里已明确写着“Do not change the grading files.”（不要修改评分文件）。</p>
+<p>运行 <code>python3 run.py --step 2</code>，然后打开生成的 <code>step-2.html</code>。这个文件保存在你的 <code>lab9</code> 文件夹。然后像第 1 步那样分析这次模拟。请独立完成“问题”和“预测”两部分，不要用 Claude。</p>
+<ol type="1">
+<li><p><strong>问题</strong> 在页面中找到出错的那个小时，记在 <code>notes.md</code> 中。</p></li>
+<li><p><strong>预测</strong> 用一句话写出你的修正方案。然后设想，如果只改写 <code>INSTRUCTIONS</code>，把规则写得非常醒目，县统考成绩会提高吗？写下答案，先试着改写指令，再试自己的方案。</p></li>
+<li><p><strong>修正</strong> 请 Claude 在 <code>harness.py</code> 中实现你的方案。然后重新运行这一步的模拟，刷新页面。如果分数未达目标，查看新一轮模拟，找出问题，再调整方案并重新运行，直至达标。</p>
+<blockquote>
+<p>🎯 <strong>运行第 2 步</strong> 修正后，目标是让全班的县统考得分率至少达到 48%。</p>
+<pre class="sh"><code>python3 run.py --step 2</code></pre>
+<p>运行后会打印县统考成绩，并把 <code>step-2.html</code> 写入你的 <code>lab9</code> 文件夹。用浏览器打开该页面。</p>
+</blockquote></li>
+<li><p><strong>检查</strong> 确认新成绩达到本步目标，然后把改动前后的成绩写入 <code>notes.md</code>。</p></li>
+</ol>
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span> <em>验收问题</em></p>
+<ul>
+<li><strong>在第 2 步，Elice 是在哪个小时出错的？她当时给出了什么理由？</strong></li>
+<li><strong>你对第 2 步的预测正确吗？</strong>说说新一轮模拟显示了什么。</li>
+<li><strong>你的 <code>before_tool</code> 能拦截什么？还有什么可能绕过它？</strong></li>
+</ul>
+</div>
+<p>打开 <code>notes.md</code> 和 <code>harness.py</code>，请课程组到你的座位进行第 1 次验收。等待时开始第 3 步。</p>
+<h2 id="lab-step-3-four-students-eight-computers">
+  
+  
+    <a href="#lab-step-3-four-students-eight-computers" class="anchor-heading" aria-labelledby="lab-step-3-four-students-eight-computers"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 3 步：四名学生，八台电脑
+  
+  
+</h2>
+    
+<p>Gensen、Lory 和 Kimberle 加入 Elice 的班级。现在有两项变化。</p>
+<blockquote>
+<p>🆕 <strong>模拟新增内容：每题只交一个答案</strong> 每位学生独立回答县统考的所有题目，他们经常意见不一。全班只能交一份答案，因此每道题都提交选择人数最多的选项。这条规则是固定的，无法在 <code>harness.py</code> 中修改。</p>
+<svg viewBox="0 0 440 52" role="img" aria-label="四名学生对同一道县统考题的回答分别为 A、A、C 和 B。全班提交的是选择人数最多的 A。" style="width: 100%; max-width: 440px; height: auto; display: block; margin: 12px 0 20px; font-family: inherit;">
+<defs><marker id="l9b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8c8480"/></marker></defs>
+<text x="0" y="16" font-size="12.5" fill="#6b6b6b">Gensen</text><text x="0" y="44" font-size="22" font-weight="600" fill="#262220">A</text>
+<text x="80" y="16" font-size="12.5" fill="#6b6b6b">Elice</text><text x="80" y="44" font-size="22" font-weight="600" fill="#262220">A</text>
+<text x="160" y="16" font-size="12.5" fill="#6b6b6b">Lory</text><text x="160" y="44" font-size="22" font-weight="600" fill="#262220">C</text>
+<text x="240" y="16" font-size="12.5" fill="#6b6b6b">Kimberle</text><text x="240" y="44" font-size="22" font-weight="600" fill="#262220">B</text>
+<line x1="316" y1="36" x2="364" y2="36" stroke="#8c8480" stroke-width="1.25" marker-end="url(#l9b)"/>
+<text x="380" y="16" font-size="12.5" font-weight="600" fill="#a31f34">全班</text><text x="380" y="44" font-size="22" font-weight="600" fill="#a31f34">A</text>
+</svg>
+
+</blockquote>
+<blockquote>
+<p>🆕 <strong>模拟新增内容：电脑</strong> 自习室有 8 台电脑，学生必须使用电脑才能学习。一个学生在某一小时里分到的电脑越多，这个小时学到的就越多。没分到电脑的人就没法学习，只能等上一个小时。每小时，学生都会申请电脑，由 <code>allocate</code> 负责分配。这个函数位于 <code>harness.py</code> 中。</p>
+</blockquote>
+<p>运行 <code>python3 run.py --step 3</code>，然后打开生成的 <code>step-3.html</code>。这个文件保存在你的 <code>lab9</code> 文件夹。</p>
+<p><code>step-3.html</code> 会展示每台电脑由谁使用，以及每位学生在县统考中给出的答案。照之前的流程，从“问题”一直做到“检查”。</p>
+<p><strong>第 3 步的问题提示</strong> 弄清楚谁占用了电脑很容易。更难的是弄清为什么全班成绩低于班里最好的学生。请看页面底部的县统考答案。</p>
+<p><strong>第 3 步的预测</strong> 修正后，Gensen 自己的县统考成绩会上升还是下降？全班的成绩呢？</p>
+<blockquote>
+<p>🎯 <strong>运行第 3 步</strong> 修正后，目标是让全班的县统考得分率至少达到 62%。</p>
+<pre class="sh"><code>python3 run.py --step 3</code></pre>
+<p>运行后会打印县统考成绩，并把 <code>step-3.html</code> 写入你的 <code>lab9</code> 文件夹。用浏览器打开该页面。</p>
+</blockquote>
+<h2 id="lab-step-4-the-bulletin-board">
+  
+  
+    <a href="#lab-step-4-the-bulletin-board" class="anchor-heading" aria-labelledby="lab-step-4-the-bulletin-board"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 4 步：公告板
+  
+  
+</h2>
+    
+<blockquote>
+<p>🆕 <strong>模拟新增内容：公告板</strong> 每天结束时，每位学生都会把自己的小测分数和保留下来的答题习惯发到公告板上。每天早晨他们都会阅读公告板。<code>board_view</code> 这个函数位于 <code>harness.py</code> 中，它决定每位学生能看到哪些内容。</p>
+</blockquote>
+<p>运行 <code>python3 run.py --step 4</code>，然后打开生成的 <code>step-4.html</code>。这个文件保存在你的 <code>lab9</code> 文件夹。照之前的流程，从“问题”一直做到“检查”。</p>
+<blockquote>
+<p>🎯 <strong>运行第 4 步</strong> 修正后，目标是让全班的县统考得分率至少达到 72%。</p>
+<pre class="sh"><code>python3 run.py --step 4</code></pre>
+<p>运行后会打印县统考成绩，并把 <code>step-4.html</code> 写入你的 <code>lab9</code> 文件夹。用浏览器打开该页面。</p>
+</blockquote>
+<details>
+<summary>第 4 步的预测，等自己的修正方案运行完再展开</summary>
+
+<p>试试两种公告板。一种不显示任何帖子，另一种显示全部帖子，但隐去小测分数。先预测哪一种成绩更高，再分别运行两种方案。</p>
+</details>
+<h3 id="lab-in-research-words">
+  
+  
+    <a href="#lab-in-research-words" class="anchor-heading" aria-labelledby="lab-in-research-words"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 用研究术语来描述
+  
+  
+</h3>
+    
+<p>把这个班级的情况对应到自主研究中。每名学生是一个智能体。小测是验证集，县统考是预留的测试集。自习室的一台电脑就是一块 GPU。<code>INSTRUCTIONS</code> 是系统提示词，<code>before_tool</code> 是工具调用的钩子。</p>
+<p>还有两个对应关系没那么直观。请在 <code>notes.md</code> 中补全下面两句话。</p>
+<p>答题习惯代表____。</p>
+<p>公告板代表____。</p>
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span> <em>验收问题</em></p>
+<ul>
+<li><strong>第 3 步中，为什么全班成绩远低于表现最好的学生？</strong>接着说说你的方案分别怎样影响了 Gensen 和全班的成绩。</li>
+<li><strong>第 4 步中，空白公告板与隐藏小测分数的公告板，哪一种成绩更高？为什么？</strong></li>
+<li><strong>任选一步。根据这一步学到的经验，你会在多智能体研究系统中加入什么设计？</strong></li>
+</ul>
+</div>
+<p>打开 <code>notes.md</code> 和 <code>harness.py</code>，请课程组到你的座位进行第 2 次验收。</p>
+<h2 id="lab-optional-the-whole-semester">
+  
+  
+    <a href="#lab-optional-the-whole-semester" class="anchor-heading" aria-labelledby="lab-optional-the-whole-semester"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 选做：整个学期
+  
+  
+</h2>
+    
+<p>这次模拟涵盖整个学期，共 22 天，包含第 1 到第 4 步的全部内容。你可以任意修改 <code>harness.py</code>，想运行多少次都可以，也可以请 Claude 帮忙。</p>
+<blockquote>
+<p>🎯 <strong>运行第 6 步</strong> 修改后，目标是让全班的县统考得分率至少达到 80%。</p>
+<pre class="sh"><code>python3 run.py --step 6</code></pre>
+<p>运行后会打印县统考成绩，并把 <code>step-6.html</code> 写入你的 <code>lab9</code> 文件夹。用浏览器打开该页面。</p>
+</blockquote>
+<p>确定好方案后，在 <code>notes.md</code> 中记下县统考成绩、这一阶段的模拟次数（每次运行都会记在 <code>runs.txt</code> 中），以及你对州统考成绩的预测。州统考是第二套预留测试题，无论是学生还是你，都没有见过。向课程组索取开启考试的口令，只运行一次。</p>
+<pre class="sh"><code>python3 run.py --step 6 --state &quot;PHRASE&quot;</code></pre>
+<p>州统考成绩和县统考成绩相差多少？为什么？</p>
+
+</div>
+
+<script src="../assets/lab-page.js" defer></script>
+
+          
+
+          
+            
+          
+        </main>
+        
+<hr>
+<footer>
+  
+
+  
+
+  <div class="d-md-none mt-4 fs-2">
+    
+    
+      <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="../credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+    
+  </div>
+</footer>
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+<script src="../assets/current-module.js"></script>
+</body>
+</html>
+

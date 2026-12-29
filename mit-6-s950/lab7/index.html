@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验 7：巧抓网页数据 | 6.S950 与 AI 协作时的自主判断</title>
+<meta name="description" content="在机器学习应用项目中有效使用 AI · MIT 6.S950 中文课程">
+<meta name="author" content="Shen Shen, MIT EECS">
+<meta property="og:title" content="实验 7：巧抓网页数据 | 6.S950 与 AI 协作时的自主判断"><meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://bigshrimp-li.github.io/mit-6-s950/lab7/">
+<link rel="canonical" href="https://bigshrimp-li.github.io/mit-6-s950/lab7/">
+<link rel="alternate" hreflang="en" href="https://agencyai.mit.edu/lab7/">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<!-- Shen Shen, MIT EECS (2026). Agency with AI: Effective AI Use in Applied Machine-Learning Projects.
+https://agencyai.mit.edu/lab7/ · 2026-12-29 查阅。简体中文译本，课件改编自 https://github.com/agency-with-ai/materials 公开版。
+原作与翻译采用 CC BY-SA 4.0，第三方资料沿用原许可。Just the Docs：
+The MIT License (MIT)
+
+Copyright (c) 2016 Patrick Marsceill
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<style id="jtd-head-nav-stylesheet">.site-nav ul li a {
+  background-image: linear-gradient(-90deg, rgb(96.0392156863%, 93.662745098%, 92.0784313725%) 0%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0.8) 80%, rgba(96.0392156863%, 93.662745098%, 92.0784313725%, 0) 100%);
+}</style>
+<style id="jtd-nav-activation">
+  
+
+    .site-nav > ul.nav-list:first-child > li > a,
+    
+    .site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(2)) > a,
+    .site-nav > ul.nav-list:first-child > li > ul > li > ul > li a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:not(:first-child) a,
+    .site-nav li.external a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(2) > a {
+      font-weight: 600;
+      text-decoration: none;
+    }.site-nav > ul.nav-list:first-child > li:nth-child(5) > button svg,
+    .site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(2) > button svg {
+      transform: rotate(-90deg);
+    }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list,
+    .site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list > li.nav-list-item:nth-child(2) > ul.nav-list {
+      display: block;
+    }
+  </style>
+<script src="../assets/lunr.min.js"></script>
+<script src="../assets/course-data.js"></script>
+<script src="../assets/theme.js"></script>
+</head>
+<body data-page="/lab7/" data-root="../">
+  <a class="skip-to-main" href="#main-content">跳至正文</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>链接</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>菜单</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>展开</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">（外部链接）</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>文档</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>搜索</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>已复制</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <header class="side-bar">
+  <div class="site-header">
+    <a href="../" data-path="/" class="site-title lh-tight"><img class="wordmark" src="../assets/title.webp" width="608" height="96" alt="6.S950 与 AI 协作时的自主判断">
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="菜单" aria-expanded="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="主导航" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="../" data-path="/" class="nav-list-link">首页</a></li><li class="nav-list-item"><a href="../syllabus/" data-path="/syllabus/" class="nav-list-link">课程大纲</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 1：界定问题与阅读文献子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-1/" data-path="/module-1/" class="nav-list-link">模块 1：界定问题与阅读文献</a><ul class="nav-list"><li class="nav-list-item"><a href="../w1/" data-path="/w1/" class="nav-list-link">第 1 讲：这门课讲什么</a></li><li class="nav-list-item"><a href="../lab1/" data-path="/lab1/" class="nav-list-link">实验 1：足够接近了吗？</a></li><li class="nav-list-item"><a href="../w2/" data-path="/w2/" class="nav-list-link">第 2 讲：阅读为什么重要</a></li><li class="nav-list-item"><a href="../lab2/" data-path="/lab2/" class="nav-list-link">实验 2：用四个问题串起论文</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 2：开发与智能体运行框架子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-2/" data-path="/module-2/" class="nav-list-link">模块 2：开发与智能体运行框架</a><ul class="nav-list"><li class="nav-list-item"><a href="../w3/" data-path="/w3/" class="nav-list-link">第 3 讲：凭感觉编程，还是按规格开发？</a></li><li class="nav-list-item"><a href="../lab3/" data-path="/lab3/" class="nav-list-link">实验 3：项目规格说明与文献地图</a></li><li class="nav-list-item"><a href="../w4/" data-path="/w4/" class="nav-list-link">第 4 讲：编程的抽象阶梯</a></li><li class="nav-list-item"><a href="../lab4/" data-path="/lab4/" class="nav-list-link">实验 4：站在岔路口</a></li><li class="nav-list-item"><a href="../w5/" data-path="/w5/" class="nav-list-link">第 5 讲：智能体运行框架</a></li><li class="nav-list-item"><a href="../lab5/" data-path="/lab5/" class="nav-list-link">实验 5：驾！跑起来</a></li><li class="nav-list-item"><a href="../w6/" data-path="/w6/" class="nav-list-link">第 6 讲：多智能体协作，越多越好吗？</a></li><li class="nav-list-item"><a href="../lab6/" data-path="/lab6/" class="nav-list-link">实验 6：期中检查</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 3：数据与评估子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-3/" data-path="/module-3/" class="nav-list-link">模块 3：数据与评估</a><ul class="nav-list"><li class="nav-list-item"><a href="../w7/" data-path="/w7/" class="nav-list-link">第 7 讲：外包数据</a></li><li class="nav-list-item"><a href="../lab7/" data-path="/lab7/" data-current="true" class="nav-list-link">实验 7：巧抓网页数据</a></li><li class="nav-list-item"><a href="../w8/" data-path="/w8/" class="nav-list-link">第 8 讲：AI 身兼两职，既生成又评判</a></li><li class="nav-list-item"><a href="../lab8/" data-path="/lab8/" class="nav-list-link">实验 8：最高法官</a></li><li class="nav-list-item"><a href="../w9/" data-path="/w9/" class="nav-list-link">第 9 讲：像设计实验一样设计评估</a></li><li class="nav-list-item"><a href="../lab9/" data-path="/lab9/" class="nav-list-link">实验 9：在 Vidia 教授的课堂上</a></li><li class="nav-list-item"><a href="../w10/" data-path="/w10/" class="nav-list-link">第 10 讲：基础版 Transformer 之外的机制</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="模块 4：反思与写作子菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="../module-4/" data-path="/module-4/" class="nav-list-link">模块 4：反思与写作</a><ul class="nav-list"><li class="nav-list-item"><a href="../w11/" data-path="/w11/" class="nav-list-link">第 11 讲：人的理解力</a></li><li class="nav-list-item"><a href="../w12/" data-path="/w12/" class="nav-list-link">第 12 讲：总结陈词</a></li></ul></li><li class="nav-list-item"><a href="../support/" data-path="/support/" class="nav-list-link">课程支持</a></li></ul>
+  
+</nav>
+
+
+<div class="d-md-block d-none site-footer">
+  
+  
+    <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="../credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+  
+  </div>
+</header>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="搜索 6.S950 与 AI 协作时的自主判断" autocomplete="off">
+    <label for="search-input" class="search-label">
+      <span class="sr-only">搜索 6.S950 与 AI 协作时的自主判断</span>
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><use xlink:href="#svg-search"></use></svg>
+    </label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+</div>
+
+    <div class="main-content-wrap">
+      
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <div class="lab-preview">
+<h1 id="lab">
+  
+  
+    <a href="#lab" class="anchor-heading" aria-labelledby="lab"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 实验 7：巧抓网页数据
+  
+  
+</h1>
+    
+<p class="fs-3 text-grey-dk-000">2026 年 11 月 5 日，星期四</p>
+
+
+<p>上周我们做了期中检查。巧的是，全国也到了期中……该举行中期选举了！这次实验中，你和搭档将用数据探究一个与选举有关的问题。</p>
+<h2 id="lab-step-1-what-will-you-predict-and-what-data-do-you-need">
+  
+  
+    <a href="#lab-step-1-what-will-you-predict-and-what-data-do-you-need" class="anchor-heading" aria-labelledby="lab-step-1-what-will-you-predict-and-what-data-do-you-need"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 第 1 步：你想预测什么？需要哪些数据？
+  
+  
+</h2>
+    
+<p>先一起想几个能用“是”或“否”回答的选举问题，并想想每个问题需要哪些数据。要预测得票率差距这样的连续数值，可以把它改成是非题，比如“是否会以超过 5 个百分点的优势获胜？”也可以选择已有结果的往届选举。需要灵感的话，可以参考以下例子。</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>可用数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>某个选区会改由另一党派胜出吗？</td>
+<td>往届胜负差距、是否在任、选区特征</td>
+</tr>
+<tr>
+<td>某场选举双方得票率之差会在 5 个百分点以内吗？</td>
+<td>民调差距、筹款情况、新闻报道</td>
+</tr>
+<tr>
+<td>某项公投提案会通过吗？</td>
+<td>提案措辞、主题、民调</td>
+</tr>
+<tr>
+<td>民调领先者会获胜吗？</td>
+<td>民调差距、样本量、调查日期</td>
+</tr>
+<tr>
+<td>早期的领先优势能保持到最后吗？</td>
+<td>带时间戳的部分计票结果、仍在上报结果的地区</td>
+</tr>
+</tbody>
+</table></div>
+<p>选一个问题，独立填写数据需求表，写明以下各项，不要借助 Claude。</p>
+<ul>
+<li><strong>结果。</strong>你要预测的“是或否”结果是什么？预测时可用的数据截止到什么时候（如提前投票时还是大选日）？</li>
+<li><strong>训练数据。</strong>每个样本代表什么？特征有哪些？</li>
+<li><strong>目标总体。</strong>你希望预测适用于哪些竞选、地区或选举？</li>
+<li><strong>预期。</strong>你预计哪个特征最有帮助？为什么？</li>
+</ul>
+<p>准备好数据需求表后，请课程组验收。</p>
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span> <em>验收问题</em></p>
+<ul>
+<li><strong>你在预测什么？每个训练样本代表什么？</strong></li>
+<li><strong>在预测截止时点可以获得哪些特征？你预计哪些最有帮助？</strong></li>
+</ul>
+</div>
+<h2 id="lab-step-2-get-scrappy-after-all-we-are-young-scrappy-and-hungry">
+  
+  
+    <a href="#lab-step-2-get-scrappy-after-all-we-are-young-scrappy-and-hungry" class="anchor-heading" aria-labelledby="lab-step-2-get-scrappy-after-all-we-are-young-scrappy-and-hungry"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a>第 2 步：想办法抓取数据（毕竟<a href="https://www.youtube.com/watch?v=lZ4UmlFNdSI">我们年轻、有拼劲，还求知若渴！</a>）
+  
+  
+</h2>
+    
+<p>从现在起，除非另有说明，你可以自由地与 Claude 合作。</p>
+<ol type="1">
+<li><strong>寻找数据。</strong>找两三个候选来源。在查看记录或文档前，先预测哪个来源最合适。再对照数据需求表，比较各个来源的覆盖范围、标签定义和再利用条款。你的选择变了吗？如果本届选举结果尚未确定，或你需要更多样本，可以用往届选举来训练和评估。如果你的问题需要用到找不到的历史快照，就把问题改成现有数据能回答的形式。</li>
+<li><strong>至少抓取一个来源的数据。</strong>从网页中收集特征，例如历届选举结果表、公投提案摘要或带日期的新闻标题。保存原始网页、网址、抓取时间和提取代码。把发布和更新日期与截止时点核对。将结果标签与特征分开，尚未确定的结果标记为未知。</li>
+<li><strong>检查数据。</strong>不借助 Claude，把五条记录追溯到原始来源，记下所有不一致之处。检查数据集中是否有重复记录、不一致的标签，以及在截止时点还无法获得的特征。保存数据集、来源说明和检查结果。</li>
+<li><strong>训练逻辑回归分类器。</strong>只用结果已知的记录进行训练和评分，单独保存结果未定的案例的预测。选择适合任务的留出集，例如时间更晚的一届选举。将重复记录和同一案例的多次观测放在同一个数据子集中。预处理步骤只在训练数据上拟合。保存数据划分、预测结果以及能复现本次运行的命令。</li>
+<li><strong>与一条简单规则比较。</strong>比如，预测选区是否易手时，可以一律预测不会易手。预测公投提案时，可以一律预测训练集中更常见的结果。在同一批留出样本上，用同一项指标评估两个模型。记录每个分数时，同时记下各类别的样本数和混淆矩阵。</li>
+</ol>
+<p>探究以下验收问题，准备好后请课程组验收。</p>
+<div class="checkoff-questions" role="group" aria-label="验收问题">
+<p><span class="checkoff-icon" aria-hidden="true">💬</span> <em>验收问题</em></p>
+<ul>
+<li><strong>与简单规则相比，你的分类器表现如何？</strong></li>
+<li><strong>抓取的特征有帮助吗？</strong>如果还有其他特征，请在同样的数据划分下，比较加入和不加入抓取特征时分类器的表现。</li>
+<li><strong>你的模型可能遇到分布偏移吗？</strong>回顾<a href="../w7/#slide-18">第 7 讲这页课件</a>上的协变量偏移、标签偏移和概念偏移。哪些偏移可能影响跨地区或跨选举的预测？说明什么发生了变化、你假设什么保持不变，以及你会核查哪些证据。举出一个数据未覆盖的群体、标签或时段。你会收集更多数据，还是缩小问题范围？</li>
+<li><strong>什么让你感到意外？</strong>回顾第 1 步的预期。查看特征权重和单个样本的预测，别漏掉出错的预测和正确得可疑的预测。对于已有结果的样本，检查后续报道或抓取到的选举结果是否泄露了答案。说明证据支持什么，还有哪些事情未知。</li>
+</ul>
+</div>
+<h2 id="lab-a-thought-for-your-project">
+  
+  
+    <a href="#lab-a-thought-for-your-project" class="anchor-heading" aria-labelledby="lab-a-thought-for-your-project"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 给你的项目留一道思考题
+  
+  
+</h2>
+    
+<p>回到自己的项目时，想一想，哪些类似的数据问题可能影响你的项目？你会怎样检查？请记着这个问题，无须验收。</p>
+
+</div>
+
+<script src="../assets/lab-page.js" defer></script>
+
+          
+
+          
+            
+          
+        </main>
+        
+<hr>
+<footer>
+  
+
+  
+
+  <div class="d-md-none mt-4 fs-2">
+    
+    
+      <a href="https://accessibility.mit.edu" target="_blank" rel="noopener noreferrer">无障碍服务</a><br>
+<a href="../credits/" data-path="/credits/">致谢</a><br>
+&copy; 2026 Shen Shen, MIT EECS
+
+    
+  </div>
+</footer>
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+<script src="../assets/current-module.js"></script>
+</body>
+</html>
+
